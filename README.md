@@ -19,7 +19,7 @@ mushrooms, crystals and waterfalls light the caves.
 There are six levels:
 
 1. **Bumpy Woods**: the forest, with the original arena in the middle
-2. **Waterfall Valley**: lakes on different heights
+2. **Waterfall Valley**: a gentle way down along tall waterfalls among pink blossoms
 3. **Crystal Depths**: a dark cave system with a huge cavern
 4. **Autumn Heights**: a climb from island to island at sunset
 5. **Frozen Hollow**: snow, slippery ice and bottomless pits
@@ -30,7 +30,7 @@ There are six levels:
 | ![Jiffy jumping over a lake with waterfalls](docs/lake.png) | ![The original arena as a part of the large level](docs/arena.png) |
 | ![Two storeys of an ice cave with crystals](docs/ice-cave.png) | ![A cave pool with a waterfall and glowing mushrooms](docs/cave-pool.png) |
 | ![Floating islands in autumn colours at sunset](docs/autumn-heights.png) | ![A snowy ridge with ice blocks over a pit](docs/frozen-hollow.png) |
-| ![A lake at night lit by glowing mushrooms](docs/moonlit-burrow.png) | ![A lake dammed high above the next one](docs/waterfall-valley.png) |
+| ![A lake at night lit by glowing mushrooms](docs/moonlit-burrow.png) | ![Islands with pink blossoms above a lagoon](docs/waterfall-valley.png) |
 
 This is an unofficial fan game and an early alpha version. It is not affiliated with or
 endorsed by Brainchild Design.
@@ -42,6 +42,7 @@ endorsed by Brainchild Design.
 | Arrows or WASD, Space | Move and jump |
 | Shift | Run |
 | Left and right, Enter | Choose Dott, Jiffy, Fizz or Mijji before starting |
+| Enter, N | Continue from the last checkpoint, or start a new game (on the title screen) |
 | P or Esc | Pause |
 | R | Restart the level |
 | O | Settings: FPS meter, music and sound volume (on the title and pause screens) |
@@ -94,10 +95,10 @@ To add a level, save a map as `.tmj` in `public/maps` and list it in `public/map
 - **Objects** are placed as tiles from the `objects` tileset: one `player-spawn`, one `goal`, and any
   number of `carrot`, `checkpoint`, `walker`, `hopper` and butterflies. Draw a rectangle with the class
   `secret` around a hidden area, or `leaves`,
-  `autumn-leaves` or `snow` where they should fall.
-- **Seasons:** `forest-terrain` and `scenery` also come with the prefixes `autumn-` and `snowy-`. The tiles
+  `autumn-leaves`, `petals` or `snow` where they should fall.
+- **Seasons:** `forest-terrain` and `scenery` also come with the prefixes `autumn-`, `snowy-` and `blossom-`. The tiles
   are in the same places, so replacing the tileset in Tiled changes the season of a whole level. The
-  backgrounds have dusk, winter and night versions.
+  backgrounds have morning, dusk, winter and night versions.
 - **Time of day:** the map property `daylight` (a colour) tints everything the sky lights. With a dark
   colour it is night, and the lights show outside too.
 - **Scenery:** the `scenery` tileset has swaying plants, crystals and light. Tile animations made in
