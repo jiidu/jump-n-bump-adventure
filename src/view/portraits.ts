@@ -1,7 +1,7 @@
 import { BUNNIES, bunnyIndex, type Bunny } from '../data/bunnies';
 import { VIEW_WIDTH } from './camera';
 
-export const PORTRAIT_WIDTH = 45;
+const PORTRAIT_WIDTH = 45;
 const PORTRAIT_HEIGHT = 32;
 const CHOICE_SPACING = 58;
 const CHOICE_Y = 202;
@@ -9,7 +9,7 @@ const CHOSEN_LIFT_PX = 4;
 const UNCHOSEN_ALPHA = 0.45;
 
 /** Draws the stone with a bunny's picture and name from the original score panel. */
-export function drawPortrait(
+function drawPortrait(
   context: CanvasRenderingContext2D,
   portraits: CanvasImageSource,
   bunny: Bunny,

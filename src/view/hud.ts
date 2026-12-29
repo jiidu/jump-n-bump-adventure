@@ -1,25 +1,25 @@
-import type { Bunny } from '../data/bunnies';
+import { bunnySprite, type Bunny } from '../data/bunnies';
 import type { GameEvent } from '../game/events';
 import { TICKS_PER_SECOND } from '../game/physics';
 import { MAX_HEALTH } from '../game/player';
 import type { World } from '../game/world';
 import { VIEW_WIDTH } from './camera';
 import type { BitmapFont } from './font';
-import { PORTRAIT_WIDTH, drawPortrait } from './portraits';
+import type { SpriteSheet } from './sprites';
 
-const MARGIN = 6;
-const STATUS_BAR_X = MARGIN + PORTRAIT_WIDTH;
-/** Layout of the status bar that scripts/build-tilesets.mjs makes from the original score panel. */
-const SLOT_WIDTH = 16;
-const SCORE_X = 8;
+const MARGIN = 4;
+
+/** Layout of the status bar that scripts/build-tilesets.mjs draws. */
+const BUNNY_X = 1;
+const BUNNY_Y = 1;
+const HEARTS_X = 20;
+const HEARTS_Y = 6;
+const HEART_SIZE = 8;
+const HEART_SPACING = 9;
+const SCORE_RIGHT = 87;
+const SCORE_Y = 4;
 const SCORE_DIGITS = 5;
-const DIGIT_Y = 5;
-const DIGIT_HEIGHT = 22;
-/** Distance between the digits in the original sprite sheet. */
-const DIGIT_SPACING = 18;
-const HEALTH_X = 101;
-const HEALTH_Y = 8;
-const HEART_SIZE = 16;
+
 const MESSAGE_TICKS = 100;
 
 export function formatTime(ticks: number): string {
@@ -28,9 +28,8 @@ export function formatTime(ticks: number): string {
 }
 
 export interface HudImages {
-  portraits: CanvasImageSource;
+  rabbits: SpriteSheet;
   statusBar: CanvasImageSource;
-  numbers: CanvasImageSource;
   hearts: CanvasImageSource;
 }
 
@@ -60,8 +59,10 @@ export class Hud {
   }
 
   draw(world: World): void {
-    drawPortrait(this.context, this.images.portraits, this.bunny, MARGIN, MARGIN);
-    this.context.drawImage(this.images.statusBar, STATUS_BAR_X, MARGIN);
+    const { statusBar, rabbits } = this.images;
+    this.context.drawImage(statusBar, MARGIN, MARGIN);
+    const bunny = bunnySprite(this.bunny, 0, false);
+    rabbits.draw(this.context, bunny, MARGIN + BUNNY_X, MARGIN + BUNNY_Y);
     this.drawScore(world.score);
     this.drawHealth(world.players[0]!.health);
     const right = VIEW_WIDTH - MARGIN;
@@ -69,26 +70,14 @@ export class Hud {
     this.font.draw(this.context, carrots, right, MARGIN, 'right');
     this.font.draw(this.context, formatTime(world.ticks), right, MARGIN + 12, 'right');
     if (this.messageTicks > 0) {
-      this.font.draw(this.context, this.message, VIEW_WIDTH / 2, 54, 'centre');
+      this.font.draw(this.context, this.message, VIEW_WIDTH / 2, 40, 'centre');
     }
   }
 
   private drawScore(score: number): void {
     const highestScore = 10 ** SCORE_DIGITS - 1;
     const digits = String(Math.min(score, highestScore)).padStart(SCORE_DIGITS, '0');
-    [...digits].forEach((digit, index) => {
-      this.context.drawImage(
-        this.images.numbers,
-        Number(digit) * DIGIT_SPACING,
-        0,
-        SLOT_WIDTH,
-        DIGIT_HEIGHT,
-        STATUS_BAR_X + SCORE_X + index * SLOT_WIDTH,
-        MARGIN + DIGIT_Y,
-        SLOT_WIDTH,
-        DIGIT_HEIGHT,
-      );
-    });
+    this.font.draw(this.context, digits, MARGIN + SCORE_RIGHT, MARGIN + SCORE_Y, 'right');
   }
 
   private drawHealth(health: number): void {
@@ -100,8 +89,8 @@ export class Hud {
         0,
         HEART_SIZE,
         HEART_SIZE,
-        STATUS_BAR_X + HEALTH_X + slot * SLOT_WIDTH,
-        MARGIN + HEALTH_Y,
+        MARGIN + HEARTS_X + slot * HEART_SPACING,
+        MARGIN + HEARTS_Y,
         HEART_SIZE,
         HEART_SIZE,
       );

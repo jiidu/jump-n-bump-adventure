@@ -434,59 +434,41 @@ function buildPortraits() {
   saveImage(image, 'public/sprites/portraits.png');
 }
 
-// The status bar reuses the stone score panel on the right edge of the original screen.
+// A small plate in the greys of the original score panel, with a sunken well for the score.
 function buildStatusBar() {
-  const PANEL_LEFT = 352;
-  const HEIGHT = 32;
-  const leftEdge = { x: PANEL_LEFT, width: 8 };
-  const well = { x: 360, width: 16 };
-  const rightEdge = { x: 392, width: 5 };
-  // Rows of the panel that form a shorter one: top edge, number well and bottom edge.
-  const rowBands = [
-    { y: 0, height: 3 },
-    { y: 32, height: 25 },
-    { y: 59, height: 4 },
-  ];
-  const WELL_COLOUR = [99, 99, 99, 255];
-  const WELL_TOP = 5;
-  const WELL_HEIGHT = 22;
-  const SCORE_DIGITS = 5;
-  const HEALTH_SLOTS = 3;
-  const sectionWidth = (slots) => leftEdge.width + slots * well.width + rightEdge.width;
-  const totalWidth = sectionWidth(SCORE_DIGITS) + sectionWidth(HEALTH_SLOTS);
-  const image = createImage(totalWidth, HEIGHT);
-
-  let left = 0;
-  for (const slots of [SCORE_DIGITS, HEALTH_SLOTS]) {
-    const columns = [leftEdge, ...new Array(slots).fill(well), rightEdge];
-    for (const { x, width } of columns) {
-      let top = 0;
-      for (const band of rowBands) {
-        copyRect(levelArt, image, { x, width, ...band }, left, top);
-        top += band.height;
-      }
-      if (width === well.width) {
-        for (let y = 0; y < WELL_HEIGHT; y++) {
-          for (let column = 0; column < width; column++) {
-            setPixel(image, left + column, WELL_TOP + y, WELL_COLOUR);
-          }
-        }
-      }
-      left += width;
+  const LIGHT = [219, 219, 219, 255];
+  const STONE = [135, 135, 135, 255];
+  const SHADOW = [51, 51, 51, 255];
+  const WELL = [67, 67, 67, 255];
+  const plate = { width: 92, height: 19 };
+  const well = { left: 49, right: 88, top: 3, bottom: 15 };
+  const image = paintImage(plate.width, plate.height, (x, y) => {
+    const isLeftOrRight = x === 0 || x === plate.width - 1;
+    const isTopOrBottom = y === 0 || y === plate.height - 1;
+    if (isLeftOrRight && isTopOrBottom) {
+      return TRANSPARENT;
     }
-  }
-  removeSkyAroundStone(image, () => false);
+    if (y === plate.height - 1 || x === plate.width - 1) {
+      return SHADOW;
+    }
+    if (y === 0 || x === 0) {
+      return LIGHT;
+    }
+    if (x < well.left || x > well.right || y < well.top || y > well.bottom) {
+      return STONE;
+    }
+    if (x === well.left || y === well.top) {
+      return SHADOW;
+    }
+    return x === well.right || y === well.bottom ? LIGHT : WELL;
+  });
   saveImage(image, 'public/sprites/status-bar.png');
 
-  const heart = createImage(2 * TILE_SIZE, TILE_SIZE);
-  for (const [index, sprite] of [NEW_SPRITES.heart, NEW_SPRITES.emptyHeart].entries()) {
-    for (let y = 0; y < TILE_SIZE; y++) {
-      for (let x = 0; x < TILE_SIZE; x++) {
-        setPixel(heart, index * TILE_SIZE + x, y, spriteColour(sprite, x, y));
-      }
-    }
-  }
-  saveImage(heart, 'public/sprites/hearts.png');
+  const HEART_SIZE = 8;
+  const hearts = paintImage(2 * HEART_SIZE, HEART_SIZE, (x, y) =>
+    spriteColour(x < HEART_SIZE ? NEW_SPRITES.heart : NEW_SPRITES.emptyHeart, x % HEART_SIZE, y),
+  );
+  saveImage(hearts, 'public/sprites/hearts.png');
 }
 
 function buildTitleAndFont() {

@@ -29,8 +29,8 @@ const MS_PER_TICK = 1000 / TICKS_PER_SECOND;
 const MAX_TICKS_PER_FRAME = 5;
 
 /** The upper right corner, below the carrots and the time. */
-const FPS_MARGIN = 6;
-const FPS_Y = 30;
+const FPS_MARGIN = 4;
+const FPS_Y = 28;
 
 type Screen = 'title' | 'settings' | 'choose' | 'loading' | 'playing' | 'paused' | 'complete';
 
@@ -48,27 +48,29 @@ interface SharedImages {
   font: BitmapFont;
   rabbits: SpriteSheet;
   objects: SpriteSheet;
+  portraits: HTMLImageElement;
   hud: HudImages;
 }
 
 async function loadSharedImages(): Promise<SharedImages> {
   const load = (name: string) => loadImage(`sprites/${name}.png`);
-  const [title, font, rabbits, objects, statusBar, numbers, hearts, portraits] = await Promise.all([
+  const [title, font, rabbits, objects, statusBar, hearts, portraits] = await Promise.all([
     load('title'),
     load('font'),
     load('rabbit'),
     load('objects'),
     load('status-bar'),
-    load('numbers'),
     load('hearts'),
     load('portraits'),
   ]);
+  const rabbitSheet = new SpriteSheet(rabbits, rabbitFrames);
   return {
     title,
     font: new BitmapFont(font, fontFrames),
-    rabbits: new SpriteSheet(rabbits, rabbitFrames),
+    rabbits: rabbitSheet,
     objects: new SpriteSheet(objects, objectFrames),
-    hud: { portraits, statusBar, numbers, hearts },
+    portraits,
+    hud: { rabbits: rabbitSheet, statusBar, hearts },
   };
 }
 
@@ -336,7 +338,7 @@ export class App {
   }
 
   private drawTitle(): void {
-    const { title, font, rabbits, hud } = this.images;
+    const { title, font, rabbits, portraits } = this.images;
     this.context.drawImage(title, 0, 0);
     this.titleBunnies.draw(this.context, rabbits);
     font.draw(this.context, 'Adventure', VIEW_WIDTH / 2, 46, 'centre');
@@ -344,7 +346,7 @@ export class App {
       return;
     }
     if (this.screen !== 'title') {
-      drawPortraitChoice(this.context, hud.portraits, this.bunny);
+      drawPortraitChoice(this.context, portraits, this.bunny);
       const help = 'Left and right: choose   Enter: start';
       font.draw(this.context, help, VIEW_WIDTH / 2, 241, 'centre');
       return;
