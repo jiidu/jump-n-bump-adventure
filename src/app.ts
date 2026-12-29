@@ -8,10 +8,11 @@ import { World } from './game/world';
 import { loadImage, loadJson } from './io/assets';
 import { GameAudio } from './io/audio';
 import { Keyboard } from './io/keyboard';
-import { loadSettings, saveSettings } from './io/settings-store';
+import { loadProgress, loadSettings, saveProgress, saveSettings } from './io/storage';
 import { loadCampaign, type CampaignLevel } from './level/campaign';
-import { createLevel } from './level/level';
+import { createLevel, type Point } from './level/level';
 import { loadTiledMap, type TiledMap } from './level/tiled';
+import type { Progress } from './progress';
 import { SettingsMenu } from './settings';
 import { Camera, VIEW_WIDTH } from './view/camera';
 import { Effects } from './view/effects';
@@ -100,6 +101,7 @@ export class App {
   private readonly settingsMenu = new SettingsMenu(loadSettings());
   /** Where closing the settings leads. */
   private screenBehindSettings: Screen = 'title';
+  private progress: Progress | undefined;
   private readonly audio = new GameAudio();
   private readonly keyboard: Keyboard;
 
@@ -109,6 +111,8 @@ export class App {
     private readonly images: SharedImages,
     private readonly onError: (error: unknown) => void,
   ) {
+    this.progress = loadProgress(campaign.map(({ mapUrl }) => mapUrl));
+    this.bunny = this.progress?.bunny ?? this.bunny;
     this.audio.setVolumes(this.settingsMenu.settings);
     this.keyboard = new Keyboard(window, (code) => this.handleKey(code));
     window.addEventListener('blur', () => this.pause());
@@ -138,7 +142,9 @@ export class App {
       this.screenBehindSettings = this.screen;
       this.screen = 'settings';
     } else if (this.screen === 'title') {
-      if (isConfirm) {
+      if (isConfirm && this.progress) {
+        this.continueFrom(this.progress);
+      } else if (isConfirm || code === 'KeyN') {
         this.screen = 'choose';
       } else {
         // The browser may have blocked the music until this first key press.
@@ -223,11 +229,29 @@ export class App {
     }
   }
 
-  private startLevel(index: number): void {
+  private continueFrom({ mapUrl, bunny, checkpoint }: Progress): void {
+    this.bunny = bunny;
+    this.startLevel(this.levelIndexOf(mapUrl), checkpoint);
+  }
+
+  private levelIndexOf(mapUrl: string): number {
+    return this.campaign.findIndex((level) => level.mapUrl === mapUrl);
+  }
+
+  /** Remembers the level to continue from, or that the whole campaign is finished. */
+  private rememberLevel(index: number, checkpoint?: Point): void {
+    const level = this.campaign[index];
+    const position = checkpoint && { x: checkpoint.x, y: checkpoint.y };
+    this.progress = level && { mapUrl: level.mapUrl, bunny: this.bunny, checkpoint: position };
+    saveProgress(this.progress);
+  }
+
+  private startLevel(index: number, checkpoint?: Point): void {
     this.levelIndex = index;
+    this.rememberLevel(index, checkpoint);
     this.screen = 'loading';
     this.audio.playMusic('bump');
-    this.createSession(this.campaign[index]!)
+    this.createSession(this.campaign[index]!, checkpoint)
       .then((session) => {
         this.session = session;
         this.screen = 'playing';
@@ -235,16 +259,23 @@ export class App {
       .catch(this.onError);
   }
 
-  private async createSession({ title, mapUrl }: CampaignLevel): Promise<Session> {
+  private async createSession(
+    { title, mapUrl }: CampaignLevel,
+    checkpoint?: Point,
+  ): Promise<Session> {
     const map = await loadTiledMap(mapUrl, loadJson);
     const level = createLevel(map);
     const { rabbits, objects, font, hearts } = this.images;
     const cast = createCast(this.bunny);
     const camera = new Camera(level.widthPx, level.heightPx);
-    camera.centreOn(level.spawn);
+    const world = new World(level);
+    if (checkpoint) {
+      world.continueFrom(checkpoint);
+    }
+    camera.centreOn(world.players[0]!);
     return {
       title,
-      world: new World(level),
+      world,
       effects: new Effects(level, cast),
       camera,
       renderer: new Renderer(
@@ -288,10 +319,14 @@ export class App {
       effects.react(event);
       hud.react(event, world);
       this.audio.react(event);
-      if (event.type === 'goal') {
+      if (event.type === 'checkpoint') {
+        this.rememberLevel(this.levelIndex, world.activeCheckpoint);
+      } else if (event.type === 'goal') {
+        this.rememberLevel(this.levelIndex + 1);
         this.screen = 'complete';
         this.audio.playMusic('scores');
       } else if (event.type === 'game-over') {
+        this.rememberLevel(this.levelIndex);
         this.screen = 'game-over';
         this.audio.playMusic('scores');
       }
@@ -355,6 +390,14 @@ export class App {
     }
   }
 
+  private describeStart(): string {
+    if (!this.progress) {
+      return 'Press Enter to start';
+    }
+    const { title } = this.campaign[this.levelIndexOf(this.progress.mapUrl)]!;
+    return `Enter: continue ${title}   N: new game`;
+  }
+
   private drawTitle(): void {
     const { title, font, rabbits, portraits } = this.images;
     this.context.drawImage(title, 0, 0);
@@ -373,7 +416,7 @@ export class App {
     font.drawLines(
       this.context,
       [
-        'Press Enter to start',
+        this.describeStart(),
         '',
         'Arrows or WASD: move and jump   Shift: run',
         'P: pause   R: restart   O: settings   M: sound',
