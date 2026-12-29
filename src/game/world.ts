@@ -27,7 +27,7 @@ function contains(rect: Rect, point: Point): boolean {
 /** The complete state of a level in progress. Knows nothing about drawing, sound or keys. */
 export class World {
   /** A list, because local co-op is planned; for now it holds one player. */
-  readonly players: Player[];
+  players: Player[];
   enemies: Enemy[];
   readonly remainingCarrots: Set<Point>;
   readonly foundSecrets = new Set<Rect>();
@@ -58,6 +58,15 @@ export class World {
   }
 
   /** Advances the game by one tick and returns what happened. */
+  /** Starts from a checkpoint reached earlier, if the level still has one in that place. */
+  continueFrom({ x, y }: Point): void {
+    const checkpoint = this.level.checkpoints.find((other) => other.x === x && other.y === y);
+    if (checkpoint) {
+      this.activeCheckpoint = checkpoint;
+      this.players = this.players.map(() => new Player(checkpoint));
+    }
+  }
+
   update(inputs: PlayerInput[]): GameEvent[] {
     this.events = [];
     if (this.isComplete || this.isGameOver) {
