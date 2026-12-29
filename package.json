@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "description": "Jump 'n Bump reimagined as a browser side-scrolling platformer. Unofficial fan game.",
+  "author": "JP Hakoluoto",
   "license": "GPL-2.0-or-later",
   "repository": "https://github.com/jiidu/jump-n-bump-adventure",
   "type": "module",

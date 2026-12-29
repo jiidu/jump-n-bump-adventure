@@ -1,11 +1,21 @@
 # Jump n Bump Adventure
 
-Unofficial fan-made side-scrolling platformer based on the DOS classic
-[Jump 'n Bump](https://en.wikipedia.org/wiki/Jump_%27n_Bump) by Brainchild Design. The bunnies, the
-sounds, the music and the feel of the controls come from the original. The large layered levels are
-inspired by games like Jazz Jackrabbit and Rayman: several routes, caves, springs and secrets.
+A side-scrolling platformer by **JP Hakoluoto**, based on the DOS classic
+[Jump 'n Bump](https://en.wikipedia.org/wiki/Jump_%27n_Bump) (1998), which was created by
+**Mattias Brynervall** and **Brainchild Design**.
 
-This is an early prototype with one level. It is not affiliated with or endorsed by Brainchild Design.
+Back in the day, Jump 'n Bump was one of the author's favourite games, played a lot with friends and a
+brother. This game is a tribute to it.
+
+The bunnies, the sounds, the music and the feel of the controls come from the original. The large
+layered levels are inspired by games like Jazz Jackrabbit and Rayman: a bright forest above, dark caves
+below, and several routes, springs and secrets in between.
+
+![A lake with waterfalls and floating islands](docs/surface.png)
+![A fight in a cave with a waterfall, crystals and glowing mushrooms](docs/cave.png)
+
+This is an unofficial fan game and an early prototype with one level. It is not affiliated with or
+endorsed by Brainchild Design.
 
 ## Playing
 
@@ -20,8 +30,9 @@ This is an early prototype with one level. It is not affiliated with or endorsed
 | M | Sound on and off |
 
 Land on the other bunnies to bump them, but watch out: they jump too, and one landing on your head is
-enough. Meeting at the same height only shoves both aside. You have three lives per level. Every bump without touching the ground in between throws you
-higher and is worth more points.
+enough. Meeting at the same height only shoves both aside. You have three lives per level.
+
+Every bump without touching the ground in between throws you higher and is worth more points.
 
 ## Development
 
@@ -65,13 +76,26 @@ To add a level, save a map as `.tmj` in `public/maps` and list it in `public/map
 `npm test` plays through every listed level and fails if the goal, a carrot, a checkpoint or a secret
 cannot be reached.
 
-## Credits and license
+## Credits
 
-[GPL-2.0-or-later](LICENSE), like the original. Jump 'n Bump was created by Mattias Brynervall, with
-graphics by Andreas Brynervall and Martin Magnusson and music by Anders Nilsson. Everyone who worked on
-the later versions is listed in [original/AUTHORS](original/AUTHORS). This repository is a fork of the
-[HTML5 port](https://github.com/ennorehling/jump-n-bump) by Enno Rehling and Graham Helliwell.
+**Jump n Bump Adventure** is made by JP Hakoluoto.
+
+**The original Jump 'n Bump** is by Brainchild Design:
+
+- Mattias Brynervall: game and code
+- Andreas Brynervall and Martin Magnusson: graphics
+- Anders Nilsson: music
+
+This repository is a fork of the [HTML5 port](https://github.com/ennorehling/jump-n-bump) by Enno Rehling
+and Graham Helliwell. The original was first ported to Linux by Chuck Mason and later maintained by
+Florian Schulze. Everyone who worked on those versions is listed in [original/AUTHORS](original/AUTHORS),
+and the original author's words about releasing the source are in
+[original/source.txt](original/source.txt).
 
 New art is drawn in the original colours: the carrot, the checkpoint, the goal, the hearts, the water
 and waterfalls, the plants and crystals, and the mountain panorama. The carrot sound is made from the
 original jump sound.
+
+## License
+
+[GPL-2.0-or-later](LICENSE), like the original.
