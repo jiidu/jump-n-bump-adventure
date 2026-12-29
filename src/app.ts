@@ -1,3 +1,4 @@
+import { version } from '../package.json';
 import { BUNNIES, createCast, type Bunny } from './data/bunnies';
 import fontFrames from './data/font-frames.json';
 import objectFrames from './data/object-frames.json';
@@ -28,6 +29,8 @@ const MS_PER_TICK = 1000 / TICKS_PER_SECOND;
 /** After a longer hitch the game slows down instead of racing to catch up. */
 const MAX_TICKS_PER_FRAME = 5;
 
+const VERSION_TEXT = `v${version} alpha`;
+const VERSION_MARGIN = 4;
 /** The upper right corner, below the lives, the carrots and the time. */
 const FPS_MARGIN = 4;
 const FPS_Y = 38;
@@ -352,6 +355,7 @@ export class App {
     this.context.drawImage(title, 0, 0);
     this.titleBunnies.draw(this.context, rabbits);
     font.draw(this.context, 'Adventure', VIEW_WIDTH / 2, 46, 'centre');
+    font.draw(this.context, VERSION_TEXT, VIEW_WIDTH - VERSION_MARGIN, VERSION_MARGIN, 'right');
     if (this.screen === 'settings') {
       return;
     }

@@ -20,7 +20,7 @@ below, and several routes, springs and secrets in between.
 | ![Jiffy jumping over a lake with waterfalls](docs/lake.png) | ![The original arena as a part of the large level](docs/arena.png) |
 | ![Two storeys of an ice cave with crystals](docs/ice-cave.png) | ![A cave pool with a waterfall and glowing mushrooms](docs/cave-pool.png) |
 
-This is an unofficial fan game and an early prototype with one level. It is not affiliated with or
+This is an unofficial fan game and an early alpha version with one level. It is not affiliated with or
 endorsed by Brainchild Design.
 
 ## Playing
@@ -55,6 +55,8 @@ npm run format     # format the code
 - `src/level` reads maps, `src/game` holds the rules, `src/view` draws and `src/io` handles keys, sound
   and files. The rules know nothing about drawing or sound; they report events instead.
 - `original/` keeps the assets of the original game and its fan levels untouched.
+- The title screen shows the version from `package.json`. Raise it for every release to `main` with
+  `npm version patch --no-git-tag-version` (0.1.0 becomes 0.1.1).
 - `npm run tilesets` rebuilds the tilesets, title and font from `original/`. The results are committed,
   so this is only needed after changing `scripts/`.
 
