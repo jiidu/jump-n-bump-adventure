@@ -1,9 +1,17 @@
-import type { Level } from './level';
+import { COVER_LAYER_CLASS, type Level } from './level';
 import { isBlocking } from './terrain';
 import { TILE_SIZE, type TiledMap } from './tiled';
 
 /** Layers with this class mark the places the sky does not light directly. */
 const CAVE_LAYER_CLASS = 'cave';
+
+/** Tells which cells have a tile in any of the layers with a class. */
+function cellsOf(map: TiledMap, className: string): (index: number) => boolean {
+  const layers = map.layers
+    .filter((layer) => layer.kind === 'tiles')
+    .filter((layer) => layer.className === className);
+  return (index) => layers.some(({ gids }) => gids[index] !== 0);
+}
 
 /** Brightness lost per tile. Light falls down a shaft further than it bends sideways. */
 const LOSS_DOWN = 0.06;
@@ -21,15 +29,11 @@ const NEIGHBOURS = [
 
 /**
  * Daylight in each cell of the map from 0 to 1, spread from the open sky through the openings of the
- * caves. Returns undefined if the map has no caves.
+ * caves.
  */
-export function computeDaylight(map: TiledMap, level: Level): number[] | undefined {
-  const caveLayers = map.layers
-    .filter((layer) => layer.kind === 'tiles')
-    .filter(({ className }) => className === CAVE_LAYER_CLASS);
-  if (caveLayers.length === 0) {
-    return undefined;
-  }
+export function computeDaylight(map: TiledMap, level: Level): number[] {
+  const isInCave = cellsOf(map, CAVE_LAYER_CLASS);
+  const isCovered = cellsOf(map, COVER_LAYER_CLASS);
   const { columns, rows } = map;
   const daylight = new Array<number>(columns * rows).fill(0);
   const isGround: boolean[] = [];
@@ -37,9 +41,9 @@ export function computeDaylight(map: TiledMap, level: Level): number[] | undefin
   for (let index = 0; index < columns * rows; index++) {
     const x = (index % columns) * TILE_SIZE;
     const y = Math.floor(index / columns) * TILE_SIZE;
-    isGround.push(isBlocking(level.terrainAt(x, y)));
-    const isCave = caveLayers.some((layer) => layer.gids[index] !== 0);
-    if (!isGround[index] && !isCave) {
+    // A covered secret is lit like the ground it pretends to be, so that no dark patch gives it away.
+    isGround.push(isBlocking(level.terrainAt(x, y)) || isCovered(index));
+    if (!isGround[index] && !isInCave(index)) {
       daylight[index] = 1;
       queue.push(index);
     }

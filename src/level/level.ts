@@ -4,6 +4,9 @@ import { TILE_SIZE, decodeGid, findTile, type MapObject, type TiledMap } from '.
 /** Layers with this class form the collision map; every other tile layer is only scenery. */
 const COLLISION_LAYER_CLASS = 'collision';
 
+/** Layers with this class hide secrets and turn see-through while a player is behind them. */
+export const COVER_LAYER_CLASS = 'cover';
+
 const ENEMY_CLASSES = ['walker', 'hopper'] as const;
 export type EnemyKind = (typeof ENEMY_CLASSES)[number];
 
@@ -18,6 +21,14 @@ export interface Point {
 export interface Rect extends Point {
   width: number;
   height: number;
+}
+
+/** What drifts down in an area; only for atmosphere. */
+const FALLING_CLASSES = ['leaves', 'autumn-leaves', 'snow'] as const;
+export type FallingKind = (typeof FALLING_CLASSES)[number];
+
+export interface FallingArea extends Rect {
+  kind: FallingKind;
 }
 
 export interface EnemySpawn extends Point {
@@ -45,8 +56,7 @@ export class Level {
     readonly checkpoints: Point[] = [],
     readonly secrets: Rect[] = [],
     readonly butterflies: ButterflySpawn[] = [],
-    /** Areas where leaves drift down; only for atmosphere. */
-    readonly leafAreas: Rect[] = [],
+    readonly fallingAreas: FallingArea[] = [],
   ) {
     this.widthPx = columns * TILE_SIZE;
     this.heightPx = rows * TILE_SIZE;
@@ -109,7 +119,7 @@ export function createLevel(map: TiledMap): Level {
     'carrot',
     'checkpoint',
     'secret',
-    'leaves',
+    ...FALLING_CLASSES,
     ...ENEMY_CLASSES,
     ...BUTTERFLY_CLASSES,
   ]);
@@ -128,6 +138,8 @@ export function createLevel(map: TiledMap): Level {
     ofClass('checkpoint'),
     ofClass('secret'),
     BUTTERFLY_CLASSES.flatMap((kind) => ofClass(kind).map(({ x, y }) => ({ kind, x, y }))),
-    ofClass('leaves'),
+    FALLING_CLASSES.flatMap((kind) =>
+      ofClass(kind).map(({ x, y, width, height }) => ({ kind, x, y, width, height })),
+    ),
   );
 }

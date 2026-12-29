@@ -12,7 +12,15 @@ import {
 import { bunnyIndex, type Bunny, type Cast } from '../data/bunnies';
 import type { GameEvent } from '../game/events';
 import { fromFixed } from '../game/physics';
-import type { ButterflyKind, ButterflySpawn, Level, Point, Rect } from '../level/level';
+import type {
+  ButterflyKind,
+  ButterflySpawn,
+  FallingArea,
+  FallingKind,
+  Level,
+  Point,
+  Rect,
+} from '../level/level';
 import { isBlocking } from '../level/terrain';
 import type { SpriteSheet } from './sprites';
 
@@ -41,6 +49,7 @@ interface Butterfly extends MovingPoint {
   ticks: number;
 }
 
+/** A leaf or a snowflake: they drift down in the same way. */
 interface Leaf extends Point {
   area: Rect;
   colour: string;
@@ -49,7 +58,16 @@ interface Leaf extends Point {
 
 /** Greens and yellows of the original grass and flowers. */
 const LEAF_COLOURS = ['#93bb3b', '#5f8b07', '#c39700', '#ebc700'];
-const AREA_PER_LEAF_PX = 9000;
+const FALLING_COLOURS: Record<FallingKind, string[]> = {
+  leaves: LEAF_COLOURS,
+  'autumn-leaves': ['#ffaf1e', '#d8560a', '#a82c00', '#ebc700'],
+  snow: ['#ffffff', '#dbe7f7'],
+};
+const AREA_PER_LEAF_PX: Record<FallingKind, number> = {
+  leaves: 9000,
+  'autumn-leaves': 6000,
+  snow: 2500,
+};
 const LEAF_FALL_SPEED = 0.35;
 const LEAF_SWAY_SPEED = 0.6;
 const LEAF_TICKS_PER_RADIAN = 22;
@@ -83,7 +101,7 @@ export class Effects {
     private readonly random: Random = Math.random,
   ) {
     this.butterflies = level.butterflies.map((spawn) => this.createButterfly(spawn));
-    this.leaves = level.leafAreas.flatMap((area) => this.createLeaves(area));
+    this.leaves = level.fallingAreas.flatMap((area) => this.createLeaves(area));
   }
 
   react(event: GameEvent): void {
@@ -147,11 +165,12 @@ export class Effects {
     }
   }
 
-  private createLeaves(area: Rect): Leaf[] {
-    const count = Math.ceil((area.width * area.height) / AREA_PER_LEAF_PX);
+  private createLeaves(area: FallingArea): Leaf[] {
+    const count = Math.ceil((area.width * area.height) / AREA_PER_LEAF_PX[area.kind]);
+    const colours = FALLING_COLOURS[area.kind];
     return Array.from({ length: count }, (_, index) => ({
       area,
-      colour: LEAF_COLOURS[index % LEAF_COLOURS.length]!,
+      colour: colours[index % colours.length]!,
       x: area.x + this.random() * area.width,
       y: area.y + this.random() * area.height,
       ticks: Math.floor(this.random() * 1000),

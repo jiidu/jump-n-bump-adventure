@@ -66,6 +66,33 @@
       "members": [],
       "type": "class",
       "useAs": ["layer"]
+    },
+    {
+      "id": 8,
+      "name": "foreground",
+      "color": "#ff0a2030",
+      "drawFill": true,
+      "members": [],
+      "type": "class",
+      "useAs": ["layer"]
+    },
+    {
+      "id": 9,
+      "name": "snow",
+      "color": "#ffffffff",
+      "drawFill": true,
+      "members": [],
+      "type": "class",
+      "useAs": ["object"]
+    },
+    {
+      "id": 10,
+      "name": "autumn-leaves",
+      "color": "#ffd8560a",
+      "drawFill": true,
+      "members": [],
+      "type": "class",
+      "useAs": ["object"]
     }
   ]
 }

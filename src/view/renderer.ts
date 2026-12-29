@@ -4,17 +4,25 @@ import type { Enemy } from '../game/enemy';
 import { BODY_SIZE } from '../game/physics';
 import type { Player } from '../game/player';
 import type { World } from '../game/world';
-import type { Point } from '../level/level';
+import { COVER_LAYER_CLASS, type Level, type Point } from '../level/level';
+import { isBlocking } from '../level/terrain';
 import { TILE_SIZE, type ImageLayer, type Layer, type TiledMap } from '../level/tiled';
 import { VIEW_HEIGHT, VIEW_WIDTH, type Camera } from './camera';
 import type { Effects } from './effects';
 import type { SpriteSheet } from './sprites';
 import { TilePainter, drawTile, type TileImages } from './tile-painter';
 
-/** Layers with this class hide secrets and turn see-through while a player is behind them. */
-const COVER_LAYER_CLASS = 'cover';
 const COVER_FADED_ALPHA = 0.25;
 const COVER_FADE_PER_FRAME = 0.06;
+
+/**
+ * Plants with this class grow from the lower edge of the screen. They sink out of sight when there
+ * is no ground there, because otherwise they would float in the air.
+ */
+const FOREGROUND_LAYER_CLASS = 'foreground';
+/** Depth of the ground that carries the plants, measured from the lower edge of the screen. */
+const FOREGROUND_GROUND_PX = 48;
+const FOREGROUND_SINK_PER_FRAME = 1.5;
 
 const HIDDEN_FRAMES_WHEN_BLINKING = 4;
 
@@ -28,6 +36,8 @@ export interface LevelImages {
 export class Renderer {
   private readonly painters = new Map<Layer, TilePainter>();
   private readonly coverAlpha = new Map<Layer, number>();
+  /** How far each foreground layer has sunk; missing until it is first drawn. */
+  private readonly sunkPx = new Map<Layer, number>();
   private readonly objectTiles: { classes: Map<string, number>; url: string; columns: number };
 
   constructor(
@@ -55,6 +65,9 @@ export class Renderer {
       this.context.save();
       this.context.globalAlpha = layer.opacity * this.updateCoverAlpha(layer, world);
       const origin = this.layerOrigin(layer, camera);
+      if (layer.kind === 'image' && layer.className === FOREGROUND_LAYER_CLASS) {
+        origin.y += this.updateSunkPx(layer, world.level, camera);
+      }
       this.context.translate(origin.x, origin.y);
       if (layer.kind === 'tiles') {
         this.painters.get(layer)!.draw(this.context, origin, world.ticks);
@@ -79,6 +92,16 @@ export class Renderer {
       x: Math.round(layer.offsetX + parallaxShiftX - cameraX),
       y: Math.round(layer.offsetY + parallaxShiftY - cameraY),
     };
+  }
+
+  private updateSunkPx(layer: ImageLayer, level: Level, camera: Camera): number {
+    const hiddenPx = this.images.byUrl.get(layer.imageUrl)!.height;
+    const target = hasDeepGround(level, camera) ? 0 : hiddenPx;
+    const sunkPx = this.sunkPx.get(layer) ?? target;
+    const step = Math.sign(target - sunkPx) * FOREGROUND_SINK_PER_FRAME;
+    const next = Math.max(0, Math.min(hiddenPx, sunkPx + step));
+    this.sunkPx.set(layer, next);
+    return Math.round(next);
   }
 
   private updateCoverAlpha(layer: Layer, world: World): number {
@@ -161,6 +184,19 @@ export class Renderer {
   private drawBunny(bunny: Bunny, image: number, facingLeft: boolean, { x, y }: Point): void {
     this.images.rabbits.draw(this.context, bunnySprite(bunny, image, facingLeft), x, y);
   }
+}
+
+/** Whether solid ground fills the whole lower edge of the screen, without gaps or water. */
+export function hasDeepGround(level: Level, camera: Pick<Camera, 'pixelX' | 'pixelY'>): boolean {
+  const bottom = camera.pixelY + VIEW_HEIGHT - 1;
+  const top = bottom - FOREGROUND_GROUND_PX;
+  for (let x = TILE_SIZE / 2; x < VIEW_WIDTH; x += TILE_SIZE) {
+    const levelX = camera.pixelX + x;
+    if (![top, bottom].every((y) => isBlocking(level.terrainAt(levelX, y)))) {
+      return false;
+    }
+  }
+  return true;
 }
 
 /** Neighbouring carrots bob in a wave, because their phase depends on their position. */
