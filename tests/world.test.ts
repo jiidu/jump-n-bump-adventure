@@ -67,7 +67,7 @@ describe('world', () => {
     const level = drawLevel(['#P#', '#.#', '#.#', '###'], {
       enemies: [{ kind: 'walker', x: 16, y: 32 }],
     });
-    const world = new World(level);
+    const world = new World(level, () => 1);
     const events = play(world, {}, 30);
     expect(events).toContainEqual(expect.objectContaining({ type: 'stomp', chain: 1 }));
     expect(world.enemies).toHaveLength(0);

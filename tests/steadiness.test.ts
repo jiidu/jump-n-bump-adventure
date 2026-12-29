@@ -20,7 +20,9 @@ function drawnY(y: number): number {
 describe('bunnies do not shake', () => {
   it('when the player stands or an enemy walks', () => {
     const enemies = [{ kind: 'walker' as const, x: 96, y: 0 }];
-    const world = new World(drawLevel(['P........', '#########'], { enemies }));
+    const level = drawLevel(['P........', '#########'], { enemies });
+    // The highest random value keeps the enemy from jumping.
+    const world = new World(level, () => 1);
     const rows = new Set<number>();
     const enemyGrounded = new Set<boolean>();
     for (let tick = 0; tick < 60; tick++) {
