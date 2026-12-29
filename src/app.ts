@@ -15,6 +15,7 @@ import { loadTiledMap, type TiledMap } from './level/tiled';
 import { SettingsMenu } from './settings';
 import { Camera, VIEW_WIDTH } from './view/camera';
 import { Effects } from './view/effects';
+import { Lighting } from './view/lighting';
 import { BitmapFont } from './view/font';
 import { FpsCounter } from './view/fps-counter';
 import { Hud, formatTime } from './view/hud';
@@ -44,6 +45,8 @@ interface Session {
   effects: Effects;
   camera: Camera;
   renderer: Renderer;
+  /** Missing in levels without caves. */
+  lighting: Lighting | undefined;
   hud: Hud;
 }
 
@@ -254,6 +257,7 @@ export class App {
         },
         cast,
       ),
+      lighting: Lighting.create(map, level),
       hud: new Hud(this.context, font, hearts),
     };
   }
@@ -320,8 +324,9 @@ export class App {
 
   private drawSession(session: Session): void {
     const { font } = this.images;
-    const { renderer, world, effects, camera, hud, title } = session;
+    const { renderer, lighting, world, effects, camera, hud, title } = session;
     renderer.draw(world, effects, camera);
+    lighting?.draw(this.context, world, camera);
     hud.draw(world);
     if (this.screen === 'paused') {
       drawPanel(this.context, font, 'Paused', [

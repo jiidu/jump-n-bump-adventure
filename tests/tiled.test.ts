@@ -78,6 +78,15 @@ describe('loadTiledMap', () => {
     await expect(load(mapWith({ layers: [tileLayer('eJw=')] }))).rejects.toThrow(/CSV/);
   });
 
+  it('reads which tiles give light', async () => {
+    const withLight = (value: string) => {
+      const tiles = [...tileset.tiles, { id: 2, properties: [{ name: 'light', value }] }];
+      return load(mapWith({}), { ...tileset, tiles });
+    };
+    expect((await withLight('crystal')).tilesets[0]!.lightById.get(2)).toBe('crystal');
+    await expect(withLight('disco')).rejects.toThrow(/disco/);
+  });
+
   it('rejects unknown terrain', async () => {
     const lava = [{ id: 0, properties: [{ name: 'terrain', value: 'lava' }] }];
     await expect(load(mapWith({}), { ...tileset, tiles: lava })).rejects.toThrow(/lava/);

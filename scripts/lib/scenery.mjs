@@ -282,6 +282,7 @@ export const SCENERY = [
     width: 1,
     height: 1,
     frames: 4,
+    light: 'mushroom',
     draw: (set, frame) => drawGlowingMushroom(set, frame, 4),
   },
   { column: 12, row: 0, width: 1, height: 1, frames: 1, draw: drawMushroom },
@@ -314,7 +315,7 @@ export const SCENERY = [
   },
   { column: 0, row: 3, width: 1, height: 3, frames: 4, draw: (set, f) => drawVine(set, f, 4) },
   { column: 4, row: 3, width: 3, height: 2, frames: 1, draw: drawBush },
-  { column: 7, row: 3, width: 1, height: 2, frames: 1, draw: drawCrystal },
+  { column: 7, row: 3, width: 1, height: 2, frames: 1, light: 'crystal', draw: drawCrystal },
   {
     column: 8,
     row: 3,
