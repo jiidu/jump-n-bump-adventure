@@ -81,6 +81,14 @@ export function resolveFloor(body: Body, level: Level): boolean {
   return true;
 }
 
+/** Whether the body rests on something, including the moments when it is not sinking into it. */
+export function isStanding(body: Body, level: Level): boolean {
+  const left = Math.floor(body.x);
+  const below = Math.floor(body.y) + BODY_SIZE;
+  const hasSupport = blocks(level, left, below) || blocks(level, left + BODY_EDGE, below);
+  return body.velocityY >= 0 && hasSupport;
+}
+
 export function applyGravity(body: Body): void {
   body.velocityY = Math.min(body.velocityY + GRAVITY, MAX_FALL_SPEED);
 }

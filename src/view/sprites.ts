@@ -14,6 +14,10 @@ export class SpriteSheet {
     private readonly frames: SpriteFrame[],
   ) {}
 
+  /**
+   * Rounds down like the original: a standing bunny sinks a fraction of a pixel before the floor
+   * lifts it back, and rounding to the nearest pixel would make it shake.
+   */
   draw(context: CanvasRenderingContext2D, index: number, x: number, y: number): void {
     const frame = this.frames[index];
     if (!frame) {
@@ -25,8 +29,8 @@ export class SpriteSheet {
       frame.y,
       frame.width,
       frame.height,
-      Math.round(x) - frame.hotspotX,
-      Math.round(y) - frame.hotspotY,
+      Math.floor(x) - frame.hotspotX,
+      Math.floor(y) - frame.hotspotY,
       frame.width,
       frame.height,
     );

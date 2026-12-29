@@ -2,6 +2,7 @@ import type { EnemyKind, EnemySpawn, Level } from '../level/level';
 import {
   BODY_SIZE,
   applyGravity,
+  isStanding,
   moveHorizontally,
   resolveCeiling,
   resolveFloor,
@@ -12,7 +13,7 @@ import { isBlocking } from '../level/terrain';
 const WALKER_SPEED = 0.5;
 const HOPPER_SPEED = 0.8;
 const HOPPER_JUMP_VELOCITY = -3.2;
-const HOPPER_REST_TICKS = 50;
+const HOPPER_REST_TICKS = 150;
 
 export class Enemy implements Body {
   readonly kind: EnemyKind;
@@ -44,8 +45,10 @@ export class Enemy implements Body {
     }
     this.y += this.velocityY;
     resolveCeiling(this, level);
-    this.isOnGround = resolveFloor(this, level);
-    if (!this.isOnGround) {
+    this.isOnGround = resolveFloor(this, level) || isStanding(this, level);
+    if (this.isOnGround) {
+      this.velocityY = 0;
+    } else {
       applyGravity(this);
     }
   }

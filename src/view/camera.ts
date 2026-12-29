@@ -19,14 +19,32 @@ export class Camera {
   x = 0;
   y = 0;
   private lookAhead = 0;
+  private targetX = 0;
 
   constructor(
     private readonly levelWidth: number,
     private readonly levelHeight: number,
   ) {}
 
+  /**
+   * Whole pixel to draw from. It steps together with the target: rounding the two separately would
+   * make a running bunny shake back and forth against the screen.
+   */
+  get pixelX(): number {
+    const maxX = Math.max(0, this.levelWidth - VIEW_WIDTH);
+    if (this.x <= 0 || this.x >= maxX) {
+      return this.x;
+    }
+    return clamp(Math.floor(this.targetX) + Math.round(this.x - this.targetX), 0, maxX);
+  }
+
+  get pixelY(): number {
+    return Math.round(this.y);
+  }
+
   /** Moves smoothly after the target, showing more of what lies ahead of it. */
   follow(target: Point, facingLeft: boolean): void {
+    this.targetX = target.x;
     const wantedLookAhead = facingLeft ? -LOOK_AHEAD_PX : LOOK_AHEAD_PX;
     this.lookAhead += (wantedLookAhead - this.lookAhead) * LOOK_AHEAD_SMOOTHING;
     const wantedX = target.x + this.lookAhead - VIEW_WIDTH / 2;
@@ -40,6 +58,7 @@ export class Camera {
 
   centreOn(target: Point): void {
     this.lookAhead = 0;
+    this.targetX = target.x;
     this.moveTo(target.x - VIEW_WIDTH / 2, target.y - VIEW_HEIGHT / 2);
   }
 
