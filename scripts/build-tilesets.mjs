@@ -103,17 +103,23 @@ const keepColour = (colour) => colour;
 const toAutumn = recolourGreen([70, 15, 0], [255, 175, 30]);
 const toSnow = recolourGreen([70, 100, 150], [250, 253, 255]);
 
+const toMint = recolourGreen([10, 70, 70], [165, 240, 185]);
+const toBlossom = recolourGreen([135, 25, 85], [255, 200, 225]);
+
 /** Looks of the forest. The first is the original; the others replace it tile by tile. */
 const SEASONS = [
   { prefix: '', recolour: keepColour },
   { prefix: 'autumn-', recolour: toAutumn },
   { prefix: 'snowy-', recolour: toSnow },
+  // Pink plants on mint grass.
+  { prefix: 'blossom-', recolour: toMint, recolourPlants: toBlossom },
 ];
 
-function saveSeasonalTilesets(name, image, tiles) {
-  for (const { prefix, recolour } of SEASONS) {
+function saveSeasonalTilesets(name, image, tiles, { isPlants = false } = {}) {
+  for (const { prefix, recolour, recolourPlants = recolour } of SEASONS) {
+    const pickColour = isPlants ? recolourPlants : recolour;
     const seasonal = paintImage(image.width, image.height, (x, y) =>
-      recolour(getPixel(image, x, y)),
+      pickColour(getPixel(image, x, y)),
     );
     saveTileset(`${prefix}${name}`, seasonal, tiles);
   }
@@ -310,6 +316,13 @@ const SKIES = [
     recolour: toAutumn,
   },
   {
+    suffix: '-morning',
+    sky: [120, 200, 212],
+    farMountain: [152, 220, 220],
+    litSide: [205, 242, 232],
+    recolour: toBlossom,
+  },
+  {
     suffix: '-winter',
     sky: [150, 195, 235],
     farMountain: [178, 212, 242],
@@ -452,7 +465,7 @@ function buildScenery() {
     }
   }
   tiles.sort((first, second) => first.id - second.id);
-  saveSeasonalTilesets('scenery', image, tiles);
+  saveSeasonalTilesets('scenery', image, tiles, { isPlants: true });
 }
 
 // Dark plants right in front of the viewer. The layer is pinned to the bottom of the screen and

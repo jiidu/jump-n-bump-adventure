@@ -93,6 +93,15 @@
       "members": [],
       "type": "class",
       "useAs": ["object"]
+    },
+    {
+      "id": 11,
+      "name": "petals",
+      "color": "#ffff8fbd",
+      "drawFill": true,
+      "members": [],
+      "type": "class",
+      "useAs": ["object"]
     }
   ]
 }

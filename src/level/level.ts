@@ -24,7 +24,7 @@ export interface Rect extends Point {
 }
 
 /** What drifts down in an area; only for atmosphere. */
-const FALLING_CLASSES = ['leaves', 'autumn-leaves', 'snow'] as const;
+const FALLING_CLASSES = ['leaves', 'autumn-leaves', 'petals', 'snow'] as const;
 export type FallingKind = (typeof FALLING_CLASSES)[number];
 
 export interface FallingArea extends Rect {
