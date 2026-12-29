@@ -1,5 +1,9 @@
 # Jump n Bump Adventure
 
+**[Play it in your browser](https://jiidu.github.io/jump-n-bump-adventure/)** (keyboard needed)
+
+![Title screen with the forest of the original game and a choice of four bunnies](docs/choose-your-bunny.png)
+
 A side-scrolling platformer by **JP Hakoluoto**, based on the DOS classic
 [Jump 'n Bump](https://en.wikipedia.org/wiki/Jump_%27n_Bump) (1998), which was created by
 **Mattias Brynervall** and **Brainchild Design**.
@@ -11,8 +15,10 @@ The bunnies, the sounds, the music and the feel of the controls come from the or
 layered levels are inspired by games like Jazz Jackrabbit and Rayman: a bright forest above, dark caves
 below, and several routes, springs and secrets in between.
 
-![A lake with waterfalls and floating islands](docs/surface.png)
-![A fight in a cave with a waterfall, crystals and glowing mushrooms](docs/cave.png)
+| | |
+| --- | --- |
+| ![Jiffy jumping over a lake with waterfalls](docs/lake.png) | ![The original arena as a part of the large level](docs/arena.png) |
+| ![Two storeys of an ice cave with crystals](docs/ice-cave.png) | ![A cave pool with a waterfall and glowing mushrooms](docs/cave-pool.png) |
 
 This is an unofficial fan game and an early prototype with one level. It is not affiliated with or
 endorsed by Brainchild Design.
