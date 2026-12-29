@@ -13,7 +13,8 @@ brother. This game is a tribute to it.
 
 The bunnies, the sounds, the music and the feel of the controls come from the original. The large
 layered levels are inspired by games like Jazz Jackrabbit and Rayman: a bright forest above, dark caves
-below, and several routes, springs and secrets in between.
+below, and several routes, springs and secrets in between. Daylight fades on the way down, and glowing
+mushrooms, crystals and waterfalls light the caves.
 
 | | |
 | --- | --- |
@@ -73,6 +74,8 @@ To add a level, save a map as `.tmj` in `public/maps` and list it in `public/map
 - **Layer classes:**
   - `collision`: the tiles affect movement according to their `terrain` property (`solid`, `water`,
     `ice` or `spring`). Several layers can have it; the topmost terrain wins.
+  - `cave`: the back wall of a cave. The sky does not light these tiles, so they get darker the further
+    they are from an opening. A map without such a layer is bright everywhere.
   - `cover`: hides a secret and fades when the player goes behind it.
   - No class: scenery only.
 - **Objects** are placed as tiles from the `objects` tileset: one `player-spawn`, one `goal`, and any
@@ -80,6 +83,9 @@ To add a level, save a map as `.tmj` in `public/maps` and list it in `public/map
   `secret` around a hidden area, or `leaves` where leaves should fall.
 - **Scenery:** the `scenery` tileset has swaying plants, crystals and light. Tile animations made in
   Tiled work in any tileset.
+- **Lights:** a tile with the `light` property (`mushroom`, `crystal`, `waterfall` or `ice`) lights its
+  surroundings in a cave. Place one behind a wall to hint at a secret. Colours and sizes are in
+  `src/view/lighting.ts`.
 
 `npm test` plays through every listed level and fails if the goal, a carrot, a checkpoint or a secret
 cannot be reached.

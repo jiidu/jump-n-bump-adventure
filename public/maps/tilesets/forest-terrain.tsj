@@ -633,6 +633,12 @@
    "id": 210,
    "properties": [
     {
+     "name": "light",
+     "type": "string",
+     "propertytype": "Light",
+     "value": "ice"
+    },
+    {
      "name": "terrain",
      "type": "string",
      "propertytype": "Terrain",
@@ -676,6 +682,12 @@
   {
    "id": 231,
    "properties": [
+    {
+     "name": "light",
+     "type": "string",
+     "propertytype": "Light",
+     "value": "ice"
+    },
     {
      "name": "terrain",
      "type": "string",
@@ -786,6 +798,12 @@
   {
    "id": 252,
    "properties": [
+    {
+     "name": "light",
+     "type": "string",
+     "propertytype": "Light",
+     "value": "ice"
+    },
     {
      "name": "terrain",
      "type": "string",
@@ -996,6 +1014,12 @@
    "id": 324,
    "properties": [
     {
+     "name": "light",
+     "type": "string",
+     "propertytype": "Light",
+     "value": "ice"
+    },
+    {
      "name": "terrain",
      "type": "string",
      "propertytype": "Terrain",
@@ -1007,6 +1031,12 @@
    "id": 325,
    "properties": [
     {
+     "name": "light",
+     "type": "string",
+     "propertytype": "Light",
+     "value": "ice"
+    },
+    {
      "name": "terrain",
      "type": "string",
      "propertytype": "Terrain",
@@ -1017,6 +1047,12 @@
   {
    "id": 326,
    "properties": [
+    {
+     "name": "light",
+     "type": "string",
+     "propertytype": "Light",
+     "value": "ice"
+    },
     {
      "name": "terrain",
      "type": "string",

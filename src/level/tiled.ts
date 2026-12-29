@@ -1,5 +1,6 @@
 // Reads and validates the subset of the Tiled JSON format that levels may use.
 // https://doc.mapeditor.org/en/stable/reference/json-map-format/
+import { isLightKind, type LightKind } from './light-kinds';
 import { isTerrain, type Terrain } from './terrain';
 
 type Json = Record<string, unknown>;
@@ -16,6 +17,7 @@ export interface Tileset {
   columns: number;
   imageUrl: string;
   terrainById: Map<number, Terrain>;
+  lightById: Map<number, LightKind>;
   classById: Map<number, string>;
   animationById: Map<number, TileAnimationFrame[]>;
 }
@@ -140,15 +142,24 @@ function resolveUrl(reference: string, containingUrl: string): string {
   return segments.join('/');
 }
 
-function readTerrain(tile: Json, tilesetName: string): Terrain | undefined {
+/** Reads a custom property of a tile that allows only certain values. */
+function readChoice<Choice>(
+  tile: Json,
+  key: string,
+  isChoice: (value: unknown) => value is Choice,
+  tilesetName: string,
+): Choice | undefined {
   const properties = asArray(tile.properties ?? [], `Tile properties in ${tilesetName}`);
   const property = properties
     .map((entry) => asObject(entry, `Tile property in ${tilesetName}`))
-    .find(({ name }) => name === 'terrain');
-  if (property && !isTerrain(property.value)) {
-    throw new Error(`Unknown terrain "${String(property.value)}" in tileset ${tilesetName}`);
+    .find(({ name }) => name === key);
+  if (!property) {
+    return undefined;
   }
-  return property?.value as Terrain | undefined;
+  if (!isChoice(property.value)) {
+    throw new Error(`Unknown ${key} "${String(property.value)}" in tileset ${tilesetName}`);
+  }
+  return property.value;
 }
 
 function readAnimation(json: unknown, tilesetName: string): TileAnimationFrame[] {
@@ -172,14 +183,19 @@ function parseTileset(json: unknown, firstGid: number, url: string): Tileset {
     throw new Error(`Tileset ${name} must not use margins or spacing`);
   }
   const terrainById = new Map<number, Terrain>();
+  const lightById = new Map<number, LightKind>();
   const classById = new Map<number, string>();
   const animationById = new Map<number, TileAnimationFrame[]>();
   for (const entry of asArray(source.tiles ?? [], `Tiles of ${name}`)) {
     const tile = asObject(entry, `Tile of ${name}`);
     const id = asNumber(tile.id, `Tile id in ${name}`);
-    const terrain = readTerrain(tile, name);
+    const terrain = readChoice(tile, 'terrain', isTerrain, name);
     if (terrain) {
       terrainById.set(id, terrain);
+    }
+    const light = readChoice(tile, 'light', isLightKind, name);
+    if (light) {
+      lightById.set(id, light);
     }
     if (typeof tile.type === 'string' && tile.type !== '') {
       classById.set(id, tile.type);
@@ -195,6 +211,7 @@ function parseTileset(json: unknown, firstGid: number, url: string): Tileset {
     columns: asNumber(source.columns, `Columns of ${name}`),
     imageUrl: resolveUrl(asString(source.image, `Image of ${name}`), url),
     terrainById,
+    lightById,
     classById,
     animationById,
   };

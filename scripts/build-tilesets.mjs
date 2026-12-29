@@ -88,6 +88,11 @@ function terrainProperty(terrain) {
   return [{ name: 'terrain', type: 'string', propertytype: 'Terrain', value: terrain }];
 }
 
+/** The glow a tile gives in caves; the kinds are listed in src/level/light-kinds.ts. */
+function lightProperty(light) {
+  return [{ name: 'light', type: 'string', propertytype: 'Light', value: light }];
+}
+
 function buildTerrain() {
   const image = paintLevelLayer((colour, x, y) => {
     if (!isBlue(colour) && !isWaterGlint(x, y)) {
@@ -102,7 +107,9 @@ function buildTerrain() {
       const terrain = terrainAt(column, row);
       // The painted lake is replaced by the translucent water tiles in forest-extras.
       if (terrain !== 'void' && terrain !== 'water') {
-        tiles.push({ id: row * LEVEL_COLUMNS + column, properties: terrainProperty(terrain) });
+        const light = terrain === 'ice' ? lightProperty('ice') : [];
+        const properties = [...light, ...terrainProperty(terrain)];
+        tiles.push({ id: row * LEVEL_COLUMNS + column, properties });
       }
     }
   }
@@ -199,7 +206,10 @@ function buildExtras(terrain) {
       properties: terrainProperty('water'),
     },
     { id: WATER_BODY_ID, properties: terrainProperty('water') },
-    animationProperty(WATERFALL_IDS[0], WATERFALL_IDS),
+    {
+      ...animationProperty(WATERFALL_IDS[0], WATERFALL_IDS),
+      properties: lightProperty('waterfall'),
+    },
   );
   saveTileset('forest-extras', image, tiles);
 }
@@ -349,20 +359,26 @@ function buildScenery() {
   const rows = Math.max(...SCENERY.map(({ row, height }) => row + height));
   const image = createImage(COLUMNS * TILE_SIZE, rows * TILE_SIZE);
   const tiles = [];
-  for (const { column, row, width, height, frames, draw } of SCENERY) {
+  for (const { column, row, width, height, frames, light, draw } of SCENERY) {
     for (let frame = 0; frame < frames; frame++) {
       const left = (column + frame * width) * TILE_SIZE;
       const size = [width * TILE_SIZE, height * TILE_SIZE];
       draw(clippedPainter(image, left, row * TILE_SIZE, ...size), frame);
     }
+    // An item shines from its lowest tile on the left.
+    const lightId = (row + height - 1) * COLUMNS + column;
     if (frames === 1) {
+      if (light) {
+        tiles.push({ id: lightId, properties: lightProperty(light) });
+      }
       continue;
     }
     for (let y = 0; y < height; y++) {
       for (let x = 0; x < width; x++) {
         const id = (row + y) * COLUMNS + column + x;
         const frameIds = Array.from({ length: frames }, (_, frame) => id + frame * width);
-        tiles.push(animationProperty(id, frameIds, FRAME_MS));
+        const properties = light && id === lightId ? { properties: lightProperty(light) } : {};
+        tiles.push({ ...animationProperty(id, frameIds, FRAME_MS), ...properties });
       }
     }
   }
