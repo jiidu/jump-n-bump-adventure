@@ -61,11 +61,13 @@ const LEAF_COLOURS = ['#93bb3b', '#5f8b07', '#c39700', '#ebc700'];
 const FALLING_COLOURS: Record<FallingKind, string[]> = {
   leaves: LEAF_COLOURS,
   'autumn-leaves': ['#ffaf1e', '#d8560a', '#a82c00', '#ebc700'],
+  petals: ['#ffc3dc', '#ff8fbd', '#fff0f6'],
   snow: ['#ffffff', '#dbe7f7'],
 };
 const AREA_PER_LEAF_PX: Record<FallingKind, number> = {
   leaves: 9000,
   'autumn-leaves': 6000,
+  petals: 5000,
   snow: 2500,
 };
 const LEAF_FALL_SPEED = 0.35;
