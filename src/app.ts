@@ -45,7 +45,7 @@ interface Session {
   effects: Effects;
   camera: Camera;
   renderer: Renderer;
-  /** Missing in levels without caves. */
+  /** Missing in levels that are bright everywhere. */
   lighting: Lighting | undefined;
   hud: Hud;
 }

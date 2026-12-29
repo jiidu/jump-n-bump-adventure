@@ -1,0 +1,1340 @@
+{
+ "type": "tileset",
+ "version": "1.10",
+ "tiledversion": "1.12.2",
+ "name": "autumn-forest-terrain",
+ "image": "autumn-forest-terrain.png",
+ "imagewidth": 352,
+ "imageheight": 256,
+ "tilewidth": 16,
+ "tileheight": 16,
+ "columns": 22,
+ "tilecount": 352,
+ "margin": 0,
+ "spacing": 0,
+ "tiles": [
+  {
+   "id": 0,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 1,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 22,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 34,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 39,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 40,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 44,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 48,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 49,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 50,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 51,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 56,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 57,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 66,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 77,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 78,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 79,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 80,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 86,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 87,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 88,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 89,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 98,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 99,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 100,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 109,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 110,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 111,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 112,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 116,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 117,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 118,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 119,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 120,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 121,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 131,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 132,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 146,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 147,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 148,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 149,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 153,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 154,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 174,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 175,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 176,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 177,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 178,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 181,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 182,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 183,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 195,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 196,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 197,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 198,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 210,
+   "properties": [
+    {
+     "name": "light",
+     "type": "string",
+     "propertytype": "Light",
+     "value": "ice"
+    },
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "ice"
+    }
+   ]
+  },
+  {
+   "id": 211,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 219,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 220,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 231,
+   "properties": [
+    {
+     "name": "light",
+     "type": "string",
+     "propertytype": "Light",
+     "value": "ice"
+    },
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "ice"
+    }
+   ]
+  },
+  {
+   "id": 232,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 233,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 234,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 241,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 242,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 244,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 245,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 246,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 247,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 252,
+   "properties": [
+    {
+     "name": "light",
+     "type": "string",
+     "propertytype": "Light",
+     "value": "ice"
+    },
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "ice"
+    }
+   ]
+  },
+  {
+   "id": 253,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 254,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 255,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 256,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 257,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 258,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 259,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 260,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 263,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 264,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 285,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 286,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 287,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 306,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 307,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 316,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 317,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "spring"
+    }
+   ]
+  },
+  {
+   "id": 323,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 324,
+   "properties": [
+    {
+     "name": "light",
+     "type": "string",
+     "propertytype": "Light",
+     "value": "ice"
+    },
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "ice"
+    }
+   ]
+  },
+  {
+   "id": 325,
+   "properties": [
+    {
+     "name": "light",
+     "type": "string",
+     "propertytype": "Light",
+     "value": "ice"
+    },
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "ice"
+    }
+   ]
+  },
+  {
+   "id": 326,
+   "properties": [
+    {
+     "name": "light",
+     "type": "string",
+     "propertytype": "Light",
+     "value": "ice"
+    },
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "ice"
+    }
+   ]
+  },
+  {
+   "id": 327,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 328,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 329,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 330,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 331,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 332,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 333,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 334,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 335,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 336,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 337,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 338,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 339,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 340,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 341,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 342,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 343,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 344,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 345,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 346,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 347,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 348,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 349,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 350,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  },
+  {
+   "id": 351,
+   "properties": [
+    {
+     "name": "terrain",
+     "type": "string",
+     "propertytype": "Terrain",
+     "value": "solid"
+    }
+   ]
+  }
+ ]
+}

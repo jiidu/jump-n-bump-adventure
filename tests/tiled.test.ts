@@ -74,6 +74,14 @@ describe('loadTiledMap', () => {
     ]);
   });
 
+  it('reads the colour of the daylight', async () => {
+    const withDaylight = (value: string) =>
+      load(mapWith({ properties: [{ name: 'daylight', type: 'color', value }] }));
+    expect((await load(mapWith({}))).daylightColour).toEqual([255, 255, 255]);
+    expect((await withDaylight('#ff8090c0')).daylightColour).toEqual([128, 144, 192]);
+    await expect(withDaylight('blue')).rejects.toThrow(/colour/);
+  });
+
   it('explains how to fix a compressed layer', async () => {
     await expect(load(mapWith({ layers: [tileLayer('eJw=')] }))).rejects.toThrow(/CSV/);
   });

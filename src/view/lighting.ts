@@ -5,10 +5,8 @@ import type { World } from '../game/world';
 import { computeDaylight } from '../level/daylight';
 import type { Level, Point } from '../level/level';
 import type { LightKind } from '../level/light-kinds';
-import { TILE_SIZE, decodeGid, findTile, type TiledMap } from '../level/tiled';
+import { TILE_SIZE, decodeGid, findTile, type Colour, type TiledMap } from '../level/tiled';
 import { VIEW_HEIGHT, VIEW_WIDTH, type Camera } from './camera';
-
-type Colour = readonly [red: number, green: number, blue: number];
 
 interface LightStyle {
   colour: Colour;
@@ -81,11 +79,14 @@ function paintLight({ colour, radius }: LightStyle): HTMLCanvasElement {
 }
 
 /** One pixel per tile: enlarging it smoothly makes the daylight fade softly. */
-function paintDaylight(daylight: number[], columns: number, rows: number): HTMLCanvasElement {
+function paintDaylight(daylight: number[], map: TiledMap): HTMLCanvasElement {
+  const { columns, rows, daylightColour } = map;
   const context = createCanvas(columns, rows);
   const image = context.createImageData(columns, rows);
   daylight.forEach((light, index) => {
-    const colour = DARKNESS.map((channel) => channel + (255 - channel) * light);
+    const colour = DARKNESS.map(
+      (dark, channel) => dark + (daylightColour[channel]! - dark) * light,
+    );
     image.data.set([...colour, 255], index * 4);
   });
   context.putImageData(image, 0, 0);
@@ -122,18 +123,22 @@ export class Lighting {
   private readonly images = new Map<LightStyle, HTMLCanvasElement>();
 
   private constructor(map: TiledMap, daylight: number[]) {
-    this.daylight = paintDaylight(daylight, map.columns, map.rows);
-    // Lights in full daylight would not show.
+    this.daylight = paintDaylight(daylight, map);
+    const isDaylightWhite = map.daylightColour.every((channel) => channel === 255);
+    // Lights in full daylight would not show, but at night they do.
     this.tileLights = findTileLights(map).filter(({ x, y }) => {
       const cell = Math.floor(y / TILE_SIZE) * map.columns + Math.floor(x / TILE_SIZE);
-      return daylight[cell]! < 1;
+      return !isDaylightWhite || daylight[cell]! < 1;
     });
   }
 
-  /** Returns undefined for a level without caves, which is bright everywhere. */
+  /** Returns undefined for a level that is bright everywhere. */
   static create(map: TiledMap, level: Level): Lighting | undefined {
     const daylight = computeDaylight(map, level);
-    return daylight && new Lighting(map, daylight);
+    const isBright = [...map.daylightColour, ...daylight.map((light) => light * 255)].every(
+      (value) => value === 255,
+    );
+    return isBright ? undefined : new Lighting(map, daylight);
   }
 
   draw(context: CanvasRenderingContext2D, world: World, camera: Camera): void {
