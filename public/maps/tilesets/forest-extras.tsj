@@ -138,6 +138,14 @@
      "duration": 130,
      "tileid": 19
     }
+   ],
+   "properties": [
+    {
+     "name": "light",
+     "type": "string",
+     "propertytype": "Light",
+     "value": "waterfall"
+    }
    ]
   }
  ]

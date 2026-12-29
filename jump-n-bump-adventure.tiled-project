@@ -49,6 +49,23 @@
       "members": [],
       "type": "class",
       "useAs": ["layer"]
+    },
+    {
+      "id": 6,
+      "name": "Light",
+      "storageType": "string",
+      "type": "enum",
+      "values": ["mushroom", "crystal", "waterfall", "ice"],
+      "valuesAsFlags": false
+    },
+    {
+      "id": 7,
+      "name": "cave",
+      "color": "#ff304070",
+      "drawFill": true,
+      "members": [],
+      "type": "class",
+      "useAs": ["layer"]
     }
   ]
 }
