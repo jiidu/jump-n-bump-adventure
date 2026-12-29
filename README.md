@@ -1,19 +1,71 @@
-# Jump n Bump ![Deploy to GitHub Pages](https://github.com/GrahamTheCoder/jump-n-bump/workflows/Deploy%20to%20GitHub%20Pages/badge.svg)
+# Jump n Bump Adventure
 
-HTML5 port of the [open source](https://github.com/fschulze/jumpnbump) [DOS classic](https://icculus.org/jumpnbump/) by [Brainchild Design](http://www.bitbliss.com)
+Unofficial fan-made side-scrolling platformer based on the DOS classic
+[Jump 'n Bump](https://en.wikipedia.org/wiki/Jump_%27n_Bump) by Brainchild Design. The bunnies, the
+sounds, the music and the feel of the controls come from the original. The large layered levels are
+inspired by games like Jazz Jackrabbit and Rayman: several routes, caves, springs and secrets.
 
-Play the game here: https://grahamthecoder.github.io/jump-n-bump/
+This is an early prototype with one level. It is not affiliated with or endorsed by Brainchild Design.
 
-![image](https://user-images.githubusercontent.com/2490482/74604912-8d1f4f80-50ba-11ea-8f66-f52eb0776077.png)
+## Playing
 
-## About
+| Key | Action |
+| --- | --- |
+| Arrows or WASD, Space | Move and jump |
+| Shift | Run |
+| P or Esc | Pause |
+| R | Restart the level |
+| M | Sound on and off |
 
-
+Land on the other bunnies to bump them. Every bump without touching the ground in between throws you
+higher.
 
 ## Development
 
-1. First run: `npm install`
-1. To rebuild `npm run build`
-1. To rebuild whenever files change `npm run watch`
-1. Open `game/index.html` in a browser to play
+Requires Node.js 22 or newer.
 
+```sh
+npm install
+npm run dev        # play at the address it prints, with live reload
+npm test           # unit tests, and a check that every level can be completed
+npm run build      # production build in dist/
+npm run format     # format the code
+```
+
+- `src/level` reads maps, `src/game` holds the rules, `src/view` draws and `src/io` handles keys, sound
+  and files. The rules know nothing about drawing or sound; they report events instead.
+- `original/` keeps the assets of the original game and its fan levels untouched.
+- `npm run tilesets` rebuilds the tilesets, title and font from `original/`. The results are committed,
+  so this is only needed after changing `scripts/`.
+
+## Making levels
+
+Levels are made with the free [Tiled](https://www.mapeditor.org/) editor and nothing about them is
+hard-coded. Open `jump-n-bump-adventure.tiled-project` in Tiled, then `public/maps/bumpy-woods.tmj`.
+
+To add a level, save a map as `.tmj` in `public/maps` and list it in `public/maps/campaign.json`.
+
+- **Map:** orthogonal, 16x16 tiles, fixed size, tile layer format CSV. Tiles can be flipped, not rotated.
+- **Layers** are drawn in their order in Tiled. Parallax, opacity, offsets and repeating image layers
+  work as they look in the editor. Bunnies appear at the first object layer.
+- **Layer classes:**
+  - `collision`: the tiles affect movement according to their `terrain` property (`solid`, `water`,
+    `ice` or `spring`). Several layers can have it; the topmost terrain wins.
+  - `cover`: hides a secret and fades when the player goes behind it.
+  - No class: scenery only.
+- **Objects** are placed as tiles from the `objects` tileset: one `player-spawn`, one `goal`, and any
+  number of `carrot`, `checkpoint`, `walker`, `hopper` and butterflies. Draw a rectangle with the class
+  `secret` around a hidden area.
+
+`npm test` plays through every listed level and fails if the goal, a carrot, a checkpoint or a secret
+cannot be reached.
+
+## Credits and license
+
+[GPL-2.0-or-later](LICENSE), like the original. Jump 'n Bump was created by Mattias Brynervall, with
+graphics by Andreas Brynervall and Martin Magnusson and music by Anders Nilsson. Everyone who worked on
+the later versions is listed in [original/AUTHORS](original/AUTHORS). This repository is a fork of the
+[HTML5 port](https://github.com/ennorehling/jump-n-bump) by Enno Rehling and Graham Helliwell.
+
+New art is limited to the carrot, the checkpoint, the goal and the mountain panorama, drawn in the
+original colours.
