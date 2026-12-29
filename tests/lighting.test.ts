@@ -4,7 +4,7 @@ import { TILE_SIZE, type TileLayer, type TiledMap } from '../src/level/tiled';
 import { drawLevel } from './helpers/maps';
 
 /** In the drawing, c is open cave, # ground and . open sky. */
-function daylightOf(rows: string[], caveClass = 'cave'): number[] | undefined {
+function daylightOf(rows: string[], caveClass = 'cave'): number[] {
   const cave: TileLayer = {
     kind: 'tiles',
     name: 'cave wall',
@@ -17,18 +17,23 @@ function daylightOf(rows: string[], caveClass = 'cave'): number[] | undefined {
     gids: [...rows.join('')].map((symbol) => (symbol === 'c' ? 1 : 0)),
   };
   const size = { columns: rows[0]!.length, rows: rows.length, tileSize: TILE_SIZE };
-  const map: TiledMap = { ...size, tilesets: [], layers: [cave] };
+  const map: TiledMap = {
+    ...size,
+    tilesets: [],
+    layers: [cave],
+    daylightColour: [255, 255, 255],
+  };
   return computeDaylight(map, drawLevel(rows));
 }
 
 describe('computeDaylight', () => {
   it('leaves the surface fully lit', () => {
-    const daylight = daylightOf(['....', '####', '#cc#', '####'])!;
+    const daylight = daylightOf(['....', '####', '#cc#', '####']);
     expect(daylight.slice(0, 8)).toEqual(new Array(8).fill(1));
   });
 
   it('keeps a closed cave dark even under thin ground', () => {
-    const daylight = daylightOf(['....', '####', '#cc#', '####'])!;
+    const daylight = daylightOf(['....', '####', '#cc#', '####']);
     expect(daylight[9]).toBe(0);
   });
 
@@ -44,7 +49,8 @@ describe('computeDaylight', () => {
     expect(cell(5, 9)).toBeLessThan(cell(1, 9) - 4 * (cell(1, 8) - cell(1, 9)));
   });
 
-  it('is not needed in a level without caves', () => {
-    expect(daylightOf(['....', '####'], '')).toBeUndefined();
+  it('does not reveal a covered secret with a dark patch', () => {
+    const daylight = daylightOf(['....', '####', '#cc#', '####'], 'cover');
+    expect(daylight[9]).toBe(daylight[8]);
   });
 });

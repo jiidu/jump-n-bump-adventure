@@ -84,6 +84,41 @@ function saveTileset(name, image, tiles) {
   writeFileSync(`${TILESET_DIRECTORY}/${name}.tsj`, JSON.stringify(tileset, null, 1) + '\n');
 }
 
+/** Mixes the darkest and the lightest colour of a plant by the brightness of its original green. */
+function recolourGreen(darkest, lightest) {
+  const BRIGHTEST_GREEN = 190;
+  return (colour) => {
+    const [red, green, blue, alpha] = colour;
+    const isGreen = alpha > 0 && green > red && green > blue * 1.3;
+    if (!isGreen) {
+      return colour;
+    }
+    const brightness = Math.min(1, green / BRIGHTEST_GREEN);
+    const mix = (from, to) => Math.round(from + (to - from) * brightness);
+    return [...darkest.map((from, channel) => mix(from, lightest[channel])), alpha];
+  };
+}
+
+const keepColour = (colour) => colour;
+const toAutumn = recolourGreen([70, 15, 0], [255, 175, 30]);
+const toSnow = recolourGreen([70, 100, 150], [250, 253, 255]);
+
+/** Looks of the forest. The first is the original; the others replace it tile by tile. */
+const SEASONS = [
+  { prefix: '', recolour: keepColour },
+  { prefix: 'autumn-', recolour: toAutumn },
+  { prefix: 'snowy-', recolour: toSnow },
+];
+
+function saveSeasonalTilesets(name, image, tiles) {
+  for (const { prefix, recolour } of SEASONS) {
+    const seasonal = paintImage(image.width, image.height, (x, y) =>
+      recolour(getPixel(image, x, y)),
+    );
+    saveTileset(`${prefix}${name}`, seasonal, tiles);
+  }
+}
+
 function terrainProperty(terrain) {
   return [{ name: 'terrain', type: 'string', propertytype: 'Terrain', value: terrain }];
 }
@@ -113,7 +148,7 @@ function buildTerrain() {
       }
     }
   }
-  saveTileset('forest-terrain', image, tiles);
+  saveSeasonalTilesets('forest-terrain', image, tiles);
   return image;
 }
 
@@ -259,13 +294,47 @@ function buildObjects() {
   );
 }
 
+/** Colours of the background at different times. The game also tints it with the daylight. */
+const SKIES = [
+  {
+    suffix: '',
+    sky: [0, 111, 215],
+    farMountain: [27, 127, 219],
+    litSide: [63, 147, 223],
+  },
+  {
+    suffix: '-dusk',
+    sky: [255, 150, 95],
+    farMountain: [215, 110, 110],
+    litSide: [255, 178, 120],
+    recolour: toAutumn,
+  },
+  {
+    suffix: '-winter',
+    sky: [150, 195, 235],
+    farMountain: [178, 212, 242],
+    litSide: [225, 240, 252],
+    recolour: toSnow,
+  },
+  {
+    suffix: '-night',
+    sky: [14, 30, 92],
+    farMountain: [28, 50, 122],
+    litSide: [48, 78, 156],
+    hasStars: true,
+  },
+];
+
 // The original mountains are flat triangles in three blues; this widens them into a repeating panorama.
-function buildMountains() {
+function buildMountains({ suffix, hasStars, ...colours }) {
   const width = 512;
   const height = 320;
-  const sky = [0, 111, 215, 255];
-  const farMountain = [27, 127, 219, 255];
-  const litSide = [63, 147, 223, 255];
+  const [sky, farMountain, litSide] = [colours.sky, colours.farMountain, colours.litSide].map(
+    (colour) => [...colour, 255],
+  );
+  const random = createRandom(31);
+  const STAR = [255, 255, 255, 255];
+  const STAR_CHANCE = 0.0015;
   const HEIGHT_PER_PIXEL = 1.7;
   const mountains = [
     { peakX: 40, peakY: 110 },
@@ -276,7 +345,7 @@ function buildMountains() {
     { peakX: 470, peakY: 75 },
   ];
   const image = paintImage(width, height, (x, y) => {
-    let colour = sky;
+    let colour = hasStars && random() < STAR_CHANCE ? STAR : sky;
     for (const { peakX, peakY } of mountains) {
       // Wrap the distance so that the right edge continues on the left one.
       const distance = ((x - peakX + width * 1.5) % width) - width / 2;
@@ -288,7 +357,7 @@ function buildMountains() {
     }
     return colour;
   });
-  saveImage(image, 'public/maps/backgrounds/mountains.png');
+  saveImage(image, `public/maps/backgrounds/mountains${suffix}.png`);
 }
 
 const STUMP = { x: 190, y: 10, width: 18, height: 24 };
@@ -307,13 +376,13 @@ function drawStump(terrain, image, left, top, mapColour) {
 }
 
 // Islands and stumps far behind the playfield, faded towards the sky colour like distant hills.
-function buildDistantForest(terrain, roots) {
-  const HAZE_COLOUR = [27, 127, 219];
+function buildDistantForest(terrain, roots, { suffix, farMountain, recolour = keepColour }) {
   const HAZE = 0.7;
-  const addHaze = (colour) => [
-    ...HAZE_COLOUR.map((haze, channel) => Math.round(haze * HAZE + colour[channel] * (1 - HAZE))),
-    255,
-  ];
+  const addHaze = (original) => {
+    const colour = recolour(original);
+    const mix = (haze, channel) => Math.round(haze * HAZE + colour[channel] * (1 - HAZE));
+    return [...farMountain.map(mix), 255];
+  };
   const image = createImage(800, 480);
   const stumps = [
     [20, 300],
@@ -341,7 +410,7 @@ function buildDistantForest(terrain, roots) {
     copyRect(roots, image, island, x, y, addHaze);
     copyRect(terrain, image, island, x, y, addHaze);
   }
-  saveImage(image, 'public/maps/backgrounds/distant-forest.png');
+  saveImage(image, `public/maps/backgrounds/distant-forest${suffix}.png`);
 }
 
 /** Lets drawing functions use local coordinates without checking the edges. */
@@ -383,7 +452,7 @@ function buildScenery() {
     }
   }
   tiles.sort((first, second) => first.id - second.id);
-  saveTileset('scenery', image, tiles);
+  saveSeasonalTilesets('scenery', image, tiles);
 }
 
 // Dark plants right in front of the viewer. The layer is pinned to the bottom of the screen and
@@ -496,8 +565,8 @@ const terrain = buildTerrain();
 const roots = buildRoots();
 buildExtras(terrain);
 buildObjects();
-buildMountains();
-buildDistantForest(terrain, roots);
+SKIES.forEach((sky) => buildMountains(sky));
+SKIES.forEach((sky) => buildDistantForest(terrain, roots, sky));
 buildNearFoliage();
 buildScenery();
 buildPortraits();

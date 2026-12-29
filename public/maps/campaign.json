@@ -1,3 +1,28 @@
 {
-  "levels": [{ "title": "Bumpy Woods", "map": "bumpy-woods.tmj" }]
+  "levels": [
+    {
+      "title": "Bumpy Woods",
+      "map": "bumpy-woods.tmj"
+    },
+    {
+      "title": "Waterfall Valley",
+      "map": "waterfall-valley.tmj"
+    },
+    {
+      "title": "Crystal Depths",
+      "map": "crystal-depths.tmj"
+    },
+    {
+      "title": "Autumn Heights",
+      "map": "autumn-heights.tmj"
+    },
+    {
+      "title": "Frozen Hollow",
+      "map": "frozen-hollow.tmj"
+    },
+    {
+      "title": "Moonlit Burrow",
+      "map": "moonlit-burrow.tmj"
+    }
+  ]
 }

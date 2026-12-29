@@ -16,12 +16,23 @@ layered levels are inspired by games like Jazz Jackrabbit and Rayman: a bright f
 below, and several routes, springs and secrets in between. Daylight fades on the way down, and glowing
 mushrooms, crystals and waterfalls light the caves.
 
+There are six levels:
+
+1. **Bumpy Woods**: the forest, with the original arena in the middle
+2. **Waterfall Valley**: lakes on different heights
+3. **Crystal Depths**: a dark cave system with a huge cavern
+4. **Autumn Heights**: a climb from island to island at sunset
+5. **Frozen Hollow**: snow, slippery ice and bottomless pits
+6. **Moonlit Burrow**: a night among glowing mushrooms
+
 | | |
 | --- | --- |
 | ![Jiffy jumping over a lake with waterfalls](docs/lake.png) | ![The original arena as a part of the large level](docs/arena.png) |
 | ![Two storeys of an ice cave with crystals](docs/ice-cave.png) | ![A cave pool with a waterfall and glowing mushrooms](docs/cave-pool.png) |
+| ![Floating islands in autumn colours at sunset](docs/autumn-heights.png) | ![A snowy ridge with ice blocks over a pit](docs/frozen-hollow.png) |
+| ![A lake at night lit by glowing mushrooms](docs/moonlit-burrow.png) | ![A lake dammed high above the next one](docs/waterfall-valley.png) |
 
-This is an unofficial fan game and an early alpha version with one level. It is not affiliated with or
+This is an unofficial fan game and an early alpha version. It is not affiliated with or
 endorsed by Brainchild Design.
 
 ## Playing
@@ -76,11 +87,19 @@ To add a level, save a map as `.tmj` in `public/maps` and list it in `public/map
     `ice` or `spring`). Several layers can have it; the topmost terrain wins.
   - `cave`: the back wall of a cave. The sky does not light these tiles, so they get darker the further
     they are from an opening. A map without such a layer is bright everywhere.
+  - `foreground`: an image of plants close to the viewer. They stand on the lower edge of the screen and
+    sink out of sight when there is no ground.
   - `cover`: hides a secret and fades when the player goes behind it.
   - No class: scenery only.
 - **Objects** are placed as tiles from the `objects` tileset: one `player-spawn`, one `goal`, and any
   number of `carrot`, `checkpoint`, `walker`, `hopper` and butterflies. Draw a rectangle with the class
-  `secret` around a hidden area, or `leaves` where leaves should fall.
+  `secret` around a hidden area, or `leaves`,
+  `autumn-leaves` or `snow` where they should fall.
+- **Seasons:** `forest-terrain` and `scenery` also come with the prefixes `autumn-` and `snowy-`. The tiles
+  are in the same places, so replacing the tileset in Tiled changes the season of a whole level. The
+  backgrounds have dusk, winter and night versions.
+- **Time of day:** the map property `daylight` (a colour) tints everything the sky lights. With a dark
+  colour it is night, and the lights show outside too.
 - **Scenery:** the `scenery` tileset has swaying plants, crystals and light. Tile animations made in
   Tiled work in any tileset.
 - **Lights:** a tile with the `light` property (`mushroom`, `crystal`, `waterfall` or `ice`) lights its

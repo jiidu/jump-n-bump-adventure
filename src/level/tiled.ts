@@ -60,12 +60,17 @@ export interface ObjectLayer extends LayerBase {
 
 export type Layer = TileLayer | ImageLayer | ObjectLayer;
 
+/** Red, green and blue from 0 to 255. */
+export type Colour = readonly [red: number, green: number, blue: number];
+
 export interface TiledMap {
   columns: number;
   rows: number;
   tileSize: number;
   tilesets: Tileset[];
   layers: Layer[];
+  /** Colour the sky casts on everything outside; white leaves the pictures as they are. */
+  daylightColour: Colour;
 }
 
 /** Loads a JSON document; injected so that the parser works both in the browser and in tests. */
@@ -171,6 +176,24 @@ function readAnimation(json: unknown, tilesetName: string): TileAnimationFrame[]
       duration: asNumber(frame.duration, `${what}: duration`),
     };
   });
+}
+
+const WHITE: Colour = [255, 255, 255];
+
+/** Tiled writes colours as #AARRGGBB, or #RRGGBB when they are opaque. */
+function readDaylightColour(source: Json, url: string): Colour {
+  const property = asArray(source.properties ?? [], `Properties of ${url}`)
+    .map((entry) => asObject(entry, `Property of ${url}`))
+    .find(({ name }) => name === 'daylight');
+  if (!property) {
+    return WHITE;
+  }
+  const digits = /^#(?:[0-9a-f]{2})?([0-9a-f]{6})$/i.exec(String(property.value))?.[1];
+  if (!digits) {
+    throw new Error(`The daylight of ${url} must be a colour`);
+  }
+  const channel = (index: number) => parseInt(digits.slice(index * 2, index * 2 + 2), 16);
+  return [channel(0), channel(1), channel(2)];
 }
 
 function parseTileset(json: unknown, firstGid: number, url: string): Tileset {
@@ -321,5 +344,6 @@ export async function loadTiledMap(url: string, loadJson: JsonLoader): Promise<T
   const layers = asArray(source.layers, `Layers of ${url}`)
     .map((layer) => parseLayer(layer, url, columns * rows, tilesets))
     .filter((layer) => layer !== undefined);
-  return { columns, rows, tileSize: TILE_SIZE, tilesets, layers };
+  const daylightColour = readDaylightColour(source, url);
+  return { columns, rows, tileSize: TILE_SIZE, tilesets, layers, daylightColour };
 }
