@@ -5,11 +5,11 @@
  "name": "forest-extras",
  "image": "forest-extras.png",
  "imagewidth": 128,
- "imageheight": 32,
+ "imageheight": 48,
  "tilewidth": 16,
  "tileheight": 16,
  "columns": 8,
- "tilecount": 16,
+ "tilecount": 24,
  "margin": 0,
  "spacing": 0,
  "tiles": [
@@ -81,6 +81,24 @@
   },
   {
    "id": 8,
+   "animation": [
+    {
+     "duration": 130,
+     "tileid": 8
+    },
+    {
+     "duration": 130,
+     "tileid": 10
+    },
+    {
+     "duration": 130,
+     "tileid": 11
+    },
+    {
+     "duration": 130,
+     "tileid": 12
+    }
+   ],
    "properties": [
     {
      "name": "terrain",
@@ -98,6 +116,27 @@
      "type": "string",
      "propertytype": "Terrain",
      "value": "water"
+    }
+   ]
+  },
+  {
+   "id": 16,
+   "animation": [
+    {
+     "duration": 130,
+     "tileid": 16
+    },
+    {
+     "duration": 130,
+     "tileid": 17
+    },
+    {
+     "duration": 130,
+     "tileid": 18
+    },
+    {
+     "duration": 130,
+     "tileid": 19
     }
    ]
   }

@@ -61,6 +61,19 @@ describe('loadTiledMap', () => {
     expect(level.goal).toMatchObject({ x: 16, y: 0 });
   });
 
+  it('reads tile animations', async () => {
+    const animation = [
+      { tileid: 2, duration: 100 },
+      { tileid: 3, duration: 200 },
+    ];
+    const tiles = [...tileset.tiles, { id: 2, animation }];
+    const map = await load(mapWith({}), { ...tileset, tiles });
+    expect(map.tilesets[0]!.animationById.get(2)).toEqual([
+      { id: 2, duration: 100 },
+      { id: 3, duration: 200 },
+    ]);
+  });
+
   it('explains how to fix a compressed layer', async () => {
     await expect(load(mapWith({ layers: [tileLayer('eJw=')] }))).rejects.toThrow(/CSV/);
   });

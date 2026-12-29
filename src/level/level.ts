@@ -45,6 +45,8 @@ export class Level {
     readonly checkpoints: Point[] = [],
     readonly secrets: Rect[] = [],
     readonly butterflies: ButterflySpawn[] = [],
+    /** Areas where leaves drift down; only for atmosphere. */
+    readonly leafAreas: Rect[] = [],
   ) {
     this.widthPx = columns * TILE_SIZE;
     this.heightPx = rows * TILE_SIZE;
@@ -107,6 +109,7 @@ export function createLevel(map: TiledMap): Level {
     'carrot',
     'checkpoint',
     'secret',
+    'leaves',
     ...ENEMY_CLASSES,
     ...BUTTERFLY_CLASSES,
   ]);
@@ -125,5 +128,6 @@ export function createLevel(map: TiledMap): Level {
     ofClass('checkpoint'),
     ofClass('secret'),
     BUTTERFLY_CLASSES.flatMap((kind) => ofClass(kind).map(({ x, y }) => ({ kind, x, y }))),
+    ofClass('leaves'),
   );
 }

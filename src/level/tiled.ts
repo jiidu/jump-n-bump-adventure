@@ -4,6 +4,11 @@ import { isTerrain, type Terrain } from './terrain';
 
 type Json = Record<string, unknown>;
 
+export interface TileAnimationFrame {
+  id: number;
+  duration: number;
+}
+
 export interface Tileset {
   name: string;
   firstGid: number;
@@ -12,6 +17,7 @@ export interface Tileset {
   imageUrl: string;
   terrainById: Map<number, Terrain>;
   classById: Map<number, string>;
+  animationById: Map<number, TileAnimationFrame[]>;
 }
 
 interface LayerBase {
@@ -145,6 +151,17 @@ function readTerrain(tile: Json, tilesetName: string): Terrain | undefined {
   return property?.value as Terrain | undefined;
 }
 
+function readAnimation(json: unknown, tilesetName: string): TileAnimationFrame[] {
+  const what = `Animation in tileset ${tilesetName}`;
+  return asArray(json, what).map((entry) => {
+    const frame = asObject(entry, what);
+    return {
+      id: asNumber(frame.tileid, `${what}: tile`),
+      duration: asNumber(frame.duration, `${what}: duration`),
+    };
+  });
+}
+
 function parseTileset(json: unknown, firstGid: number, url: string): Tileset {
   const source = asObject(json, `Tileset ${url}`);
   const name = asString(source.name, `Name of tileset ${url}`);
@@ -156,6 +173,7 @@ function parseTileset(json: unknown, firstGid: number, url: string): Tileset {
   }
   const terrainById = new Map<number, Terrain>();
   const classById = new Map<number, string>();
+  const animationById = new Map<number, TileAnimationFrame[]>();
   for (const entry of asArray(source.tiles ?? [], `Tiles of ${name}`)) {
     const tile = asObject(entry, `Tile of ${name}`);
     const id = asNumber(tile.id, `Tile id in ${name}`);
@@ -166,6 +184,9 @@ function parseTileset(json: unknown, firstGid: number, url: string): Tileset {
     if (typeof tile.type === 'string' && tile.type !== '') {
       classById.set(id, tile.type);
     }
+    if (tile.animation !== undefined) {
+      animationById.set(id, readAnimation(tile.animation, name));
+    }
   }
   return {
     name,
@@ -175,6 +196,7 @@ function parseTileset(json: unknown, firstGid: number, url: string): Tileset {
     imageUrl: resolveUrl(asString(source.image, `Image of ${name}`), url),
     terrainById,
     classById,
+    animationById,
   };
 }
 

@@ -1,3 +1,4 @@
+import { BUNNIES, createCast, type Bunny } from './data/bunnies';
 import fontFrames from './data/font-frames.json';
 import objectFrames from './data/object-frames.json';
 import rabbitFrames from './data/rabbit-frames.json';
@@ -6,22 +7,32 @@ import { World } from './game/world';
 import { loadImage, loadJson } from './io/assets';
 import { GameAudio } from './io/audio';
 import { Keyboard } from './io/keyboard';
+import { loadSettings, saveSettings } from './io/settings-store';
 import { loadCampaign, type CampaignLevel } from './level/campaign';
 import { createLevel } from './level/level';
 import { loadTiledMap, type TiledMap } from './level/tiled';
+import { SettingsMenu } from './settings';
 import { Camera, VIEW_WIDTH } from './view/camera';
 import { Effects } from './view/effects';
 import { BitmapFont } from './view/font';
-import { Hud, formatTime } from './view/hud';
+import { FpsCounter } from './view/fps-counter';
+import { Hud, formatTime, type HudImages } from './view/hud';
+import { drawPanel } from './view/panel';
+import { drawPortraitChoice } from './view/portraits';
 import { Renderer, type LevelImages } from './view/renderer';
 import { SpriteSheet } from './view/sprites';
+import { TitleBunnies } from './view/title-bunnies';
 
 const CAMPAIGN_URL = 'maps/campaign.json';
 const MS_PER_TICK = 1000 / TICKS_PER_SECOND;
 /** After a longer hitch the game slows down instead of racing to catch up. */
 const MAX_TICKS_PER_FRAME = 5;
 
-type Screen = 'title' | 'loading' | 'playing' | 'paused' | 'complete';
+/** The upper right corner, below the carrots and the time. */
+const FPS_MARGIN = 6;
+const FPS_Y = 30;
+
+type Screen = 'title' | 'settings' | 'choose' | 'loading' | 'playing' | 'paused' | 'complete';
 
 interface Session {
   title: string;
@@ -37,17 +48,27 @@ interface SharedImages {
   font: BitmapFont;
   rabbits: SpriteSheet;
   objects: SpriteSheet;
+  hud: HudImages;
 }
 
 async function loadSharedImages(): Promise<SharedImages> {
-  const [title, font, rabbits, objects] = await Promise.all(
-    ['title', 'font', 'rabbit', 'objects'].map((name) => loadImage(`sprites/${name}.png`)),
-  );
+  const load = (name: string) => loadImage(`sprites/${name}.png`);
+  const [title, font, rabbits, objects, statusBar, numbers, hearts, portraits] = await Promise.all([
+    load('title'),
+    load('font'),
+    load('rabbit'),
+    load('objects'),
+    load('status-bar'),
+    load('numbers'),
+    load('hearts'),
+    load('portraits'),
+  ]);
   return {
-    title: title!,
-    font: new BitmapFont(font!, fontFrames),
-    rabbits: new SpriteSheet(rabbits!, rabbitFrames),
-    objects: new SpriteSheet(objects!, objectFrames),
+    title,
+    font: new BitmapFont(font, fontFrames),
+    rabbits: new SpriteSheet(rabbits, rabbitFrames),
+    objects: new SpriteSheet(objects, objectFrames),
+    hud: { portraits, statusBar, numbers, hearts },
   };
 }
 
@@ -64,8 +85,14 @@ export class App {
   private screen: Screen = 'title';
   private session: Session | undefined;
   private levelIndex = 0;
+  private bunny: Bunny = 'Dott';
   private previousTime = 0;
   private unsimulatedMs = 0;
+  private readonly titleBunnies = new TitleBunnies();
+  private readonly fpsCounter = new FpsCounter();
+  private readonly settingsMenu = new SettingsMenu(loadSettings());
+  /** Where closing the settings leads. */
+  private screenBehindSettings: Screen = 'title';
   private readonly audio = new GameAudio();
   private readonly keyboard: Keyboard;
 
@@ -75,6 +102,7 @@ export class App {
     private readonly images: SharedImages,
     private readonly onError: (error: unknown) => void,
   ) {
+    this.audio.setVolumes(this.settingsMenu.settings);
     this.keyboard = new Keyboard(window, (code) => this.handleKey(code));
     window.addEventListener('blur', () => this.pause());
   }
@@ -97,13 +125,20 @@ export class App {
     const isConfirm = code === 'Enter' || code === 'Space';
     if (code === 'KeyM') {
       this.audio.toggleMute();
+    } else if (this.screen === 'settings') {
+      this.handleSettingsKey(code);
+    } else if (code === 'KeyO' && (this.screen === 'title' || this.screen === 'paused')) {
+      this.screenBehindSettings = this.screen;
+      this.screen = 'settings';
     } else if (this.screen === 'title') {
       if (isConfirm) {
-        this.startLevel(0);
+        this.screen = 'choose';
       } else {
         // The browser may have blocked the music until this first key press.
         this.audio.playMusic('menu');
       }
+    } else if (this.screen === 'choose') {
+      this.handleChoiceKey(code, isConfirm);
     } else if (this.screen === 'playing' && (code === 'KeyP' || code === 'Escape')) {
       this.pause();
     } else if (this.screen === 'playing' && code === 'KeyR') {
@@ -113,6 +148,38 @@ export class App {
     } else if (this.screen === 'complete' && code === 'Enter') {
       this.continueCampaign();
     }
+  }
+
+  private handleSettingsKey(code: string): void {
+    const menu = this.settingsMenu;
+    if (['Escape', 'Enter', 'KeyO'].includes(code)) {
+      this.screen = this.screenBehindSettings;
+    } else if (code === 'ArrowUp' || code === 'KeyW') {
+      menu.select(-1);
+    } else if (code === 'ArrowDown' || code === 'KeyS') {
+      menu.select(1);
+    } else if (['ArrowLeft', 'KeyA', 'ArrowRight', 'KeyD'].includes(code)) {
+      menu.change(code === 'ArrowLeft' || code === 'KeyA' ? -1 : 1);
+      this.audio.setVolumes(menu.settings);
+      saveSettings(menu.settings);
+    }
+  }
+
+  private handleChoiceKey(code: string, isConfirm: boolean): void {
+    if (isConfirm) {
+      this.startLevel(0);
+    } else if (code === 'Escape') {
+      this.screen = 'title';
+    } else if (code === 'ArrowLeft' || code === 'KeyA') {
+      this.chooseNeighbour(-1);
+    } else if (code === 'ArrowRight' || code === 'KeyD') {
+      this.chooseNeighbour(1);
+    }
+  }
+
+  private chooseNeighbour(step: -1 | 1): void {
+    const index = BUNNIES.indexOf(this.bunny) + step + BUNNIES.length;
+    this.bunny = BUNNIES[index % BUNNIES.length]!;
   }
 
   private handlePausedKey(code: string): void {
@@ -160,20 +227,26 @@ export class App {
   private async createSession({ title, mapUrl }: CampaignLevel): Promise<Session> {
     const map = await loadTiledMap(mapUrl, loadJson);
     const level = createLevel(map);
-    const { rabbits, objects, font } = this.images;
+    const { rabbits, objects, font, hud } = this.images;
+    const cast = createCast(this.bunny);
     const camera = new Camera(level.widthPx, level.heightPx);
     camera.centreOn(level.spawn);
     return {
       title,
       world: new World(level),
-      effects: new Effects(level),
+      effects: new Effects(level, cast),
       camera,
-      renderer: new Renderer(this.context, map, {
-        byUrl: await loadMapImages(map),
-        rabbits,
-        objects,
-      }),
-      hud: new Hud(this.context, font, rabbits),
+      renderer: new Renderer(
+        this.context,
+        map,
+        {
+          byUrl: await loadMapImages(map),
+          rabbits,
+          objects,
+        },
+        cast,
+      ),
+      hud: new Hud(this.context, font, hud, cast.player),
     };
   }
 
@@ -185,11 +258,16 @@ export class App {
       this.unsimulatedMs -= MS_PER_TICK;
       this.tick();
     }
+    this.fpsCounter.addFrame(time);
     this.draw();
+    this.drawFps();
     requestAnimationFrame((nextTime) => this.runFrame(nextTime));
   }
 
   private tick(): void {
+    if (!this.session) {
+      this.titleBunnies.update();
+    }
     if (this.screen !== 'playing' || !this.session) {
       return;
     }
@@ -210,19 +288,44 @@ export class App {
   }
 
   private draw(): void {
-    if (!this.session) {
+    if (this.session) {
+      this.drawSession(this.session);
+    } else {
       this.drawTitle();
-      return;
     }
-    const { renderer, world, effects, camera, hud, title } = this.session;
+    if (this.screen === 'settings') {
+      const { lines, selectedRow } = this.settingsMenu;
+      const help = ['', 'Arrows: choose and change', 'Enter: back'];
+      drawPanel(this.context, this.images.font, 'Settings', [...lines, ...help], selectedRow);
+    }
+  }
+
+  private drawFps(): void {
+    if (this.settingsMenu.settings.showFps) {
+      const text = `${this.fpsCounter.fps} fps`;
+      this.images.font.draw(this.context, text, VIEW_WIDTH - FPS_MARGIN, FPS_Y, 'right');
+    }
+  }
+
+  private drawSession(session: Session): void {
+    const { font } = this.images;
+    const { renderer, world, effects, camera, hud, title } = session;
     renderer.draw(world, effects, camera);
     hud.draw(world);
     if (this.screen === 'paused') {
-      hud.drawPanel('Paused', [title, '', 'Enter: continue', 'Q: quit to title', 'M: sound']);
-    } else if (this.screen === 'complete') {
-      hud.drawPanel('Level complete!', [
+      drawPanel(this.context, font, 'Paused', [
         title,
         '',
+        'Enter: continue',
+        'O: settings',
+        'Q: quit to title',
+        'M: sound',
+      ]);
+    } else if (this.screen === 'complete') {
+      drawPanel(this.context, font, 'Level complete!', [
+        title,
+        '',
+        `Score ${world.score}`,
         `Carrots ${world.collectedCarrots}/${world.level.carrots.length}`,
         `Secrets ${world.foundSecrets.size}/${world.level.secrets.length}`,
         `Time ${formatTime(world.ticks)}`,
@@ -233,16 +336,26 @@ export class App {
   }
 
   private drawTitle(): void {
-    const { title, font } = this.images;
+    const { title, font, rabbits, hud } = this.images;
     this.context.drawImage(title, 0, 0);
+    this.titleBunnies.draw(this.context, rabbits);
     font.draw(this.context, 'Adventure', VIEW_WIDTH / 2, 46, 'centre');
+    if (this.screen === 'settings') {
+      return;
+    }
+    if (this.screen !== 'title') {
+      drawPortraitChoice(this.context, hud.portraits, this.bunny);
+      const help = 'Left and right: choose   Enter: start';
+      font.draw(this.context, help, VIEW_WIDTH / 2, 241, 'centre');
+      return;
+    }
     font.drawLines(
       this.context,
       [
         'Press Enter to start',
         '',
         'Arrows or WASD: move and jump   Shift: run',
-        'P: pause   R: restart   M: sound',
+        'P: pause   R: restart   O: settings   M: sound',
       ],
       VIEW_WIDTH / 2,
       203,

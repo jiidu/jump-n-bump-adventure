@@ -71,6 +71,7 @@ describe('world', () => {
     const events = play(world, {}, 30);
     expect(events).toContainEqual(expect.objectContaining({ type: 'stomp', chain: 1 }));
     expect(world.enemies).toHaveLength(0);
+    expect(world.score).toBe(100);
   });
 
   it('hurts the player once per touch from the side', () => {
@@ -96,6 +97,7 @@ describe('world', () => {
     const events = play(world, { right: true }, 60);
     expect(world.collectedCarrots).toBe(1);
     expect(world.isComplete).toBe(true);
+    expect(world.score).toBe(1010);
     expect(events.at(-1)).toMatchObject({ type: 'goal' });
   });
 });

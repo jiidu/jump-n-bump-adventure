@@ -1,27 +1,15 @@
-import {
-  BUNNY_ANIMATIONS,
-  BUNNY_INDEX,
-  FRAMES_PER_BUNNY,
-  FRAMES_PER_DIRECTION,
-  imageAt,
-} from '../data/animations';
+import { BUNNY_ANIMATIONS, imageAt } from '../data/animations';
+import { bunnySprite, type Bunny, type Cast } from '../data/bunnies';
 import type { Enemy } from '../game/enemy';
 import { BODY_SIZE } from '../game/physics';
 import type { Player } from '../game/player';
 import type { World } from '../game/world';
 import type { Point } from '../level/level';
-import {
-  TILE_SIZE,
-  decodeGid,
-  findTile,
-  type ImageLayer,
-  type Layer,
-  type TileLayer,
-  type TiledMap,
-} from '../level/tiled';
+import { TILE_SIZE, type ImageLayer, type Layer, type TiledMap } from '../level/tiled';
 import { VIEW_HEIGHT, VIEW_WIDTH, type Camera } from './camera';
 import type { Effects } from './effects';
 import type { SpriteSheet } from './sprites';
+import { TilePainter, drawTile, type TileImages } from './tile-painter';
 
 /** Layers with this class hide secrets and turn see-through while a player is behind them. */
 const COVER_LAYER_CLASS = 'cover';
@@ -32,12 +20,13 @@ const HIDDEN_FRAMES_WHEN_BLINKING = 4;
 
 export interface LevelImages {
   /** Tileset and background images by URL. */
-  byUrl: Map<string, CanvasImageSource & { width: number; height: number }>;
+  byUrl: TileImages;
   rabbits: SpriteSheet;
   objects: SpriteSheet;
 }
 
 export class Renderer {
+  private readonly painters = new Map<Layer, TilePainter>();
   private readonly coverAlpha = new Map<Layer, number>();
   private readonly objectTiles: { classes: Map<string, number>; url: string; columns: number };
 
@@ -45,7 +34,13 @@ export class Renderer {
     private readonly context: CanvasRenderingContext2D,
     private readonly map: TiledMap,
     private readonly images: LevelImages,
+    private readonly cast: Cast,
   ) {
+    for (const layer of map.layers) {
+      if (layer.kind === 'tiles') {
+        this.painters.set(layer, new TilePainter(map, layer, images.byUrl));
+      }
+    }
     const tileset = map.tilesets.find(({ classById }) => classById.size > 0);
     if (!tileset) {
       throw new Error('The map needs a tileset whose tiles have object classes');
@@ -62,7 +57,7 @@ export class Renderer {
       const origin = this.layerOrigin(layer, camera);
       this.context.translate(origin.x, origin.y);
       if (layer.kind === 'tiles') {
-        this.drawTiles(layer, origin);
+        this.painters.get(layer)!.draw(this.context, origin, world.ticks);
       } else if (layer.kind === 'image') {
         this.drawImage(layer, origin);
       } else if (!hasDrawnWorld) {
@@ -76,8 +71,8 @@ export class Renderer {
 
   /** Screen position of the layer's corner. Uses Tiled's parallax formula, so editor and game match. */
   private layerOrigin(layer: Layer, camera: Camera): Point {
-    const cameraX = Math.round(camera.x);
-    const cameraY = Math.round(camera.y);
+    const cameraX = camera.pixelX;
+    const cameraY = camera.pixelY;
     const parallaxShiftX = (cameraX + VIEW_WIDTH / 2) * (1 - layer.parallaxX);
     const parallaxShiftY = (cameraY + VIEW_HEIGHT / 2) * (1 - layer.parallaxY);
     return {
@@ -102,48 +97,6 @@ export class Renderer {
       : Math.min(1, alpha + COVER_FADE_PER_FRAME);
     this.coverAlpha.set(layer, next);
     return next;
-  }
-
-  private drawTiles(layer: TileLayer, origin: Point): void {
-    const { columns, rows, tilesets } = this.map;
-    const firstColumn = Math.max(0, Math.floor(-origin.x / TILE_SIZE));
-    const firstRow = Math.max(0, Math.floor(-origin.y / TILE_SIZE));
-    const lastColumn = Math.min(columns - 1, Math.floor((VIEW_WIDTH - origin.x) / TILE_SIZE));
-    const lastRow = Math.min(rows - 1, Math.floor((VIEW_HEIGHT - origin.y) / TILE_SIZE));
-    for (let row = firstRow; row <= lastRow; row++) {
-      for (let column = firstColumn; column <= lastColumn; column++) {
-        const rawGid = layer.gids[row * columns + column]!;
-        if (rawGid === 0) {
-          continue;
-        }
-        const { gid, flipX, flipY } = decodeGid(rawGid);
-        const { tileset, id } = findTile(tilesets, gid);
-        this.context.save();
-        this.context.translate(
-          (column + (flipX ? 1 : 0)) * TILE_SIZE,
-          (row + (flipY ? 1 : 0)) * TILE_SIZE,
-        );
-        this.context.scale(flipX ? -1 : 1, flipY ? -1 : 1);
-        this.drawTile(tileset.imageUrl, tileset.columns, id, 0, 0);
-        this.context.restore();
-      }
-    }
-  }
-
-  private drawTile(url: string, columns: number, id: number, x: number, y: number): void {
-    const sourceX = (id % columns) * TILE_SIZE;
-    const sourceY = Math.floor(id / columns) * TILE_SIZE;
-    this.context.drawImage(
-      this.images.byUrl.get(url)!,
-      sourceX,
-      sourceY,
-      TILE_SIZE,
-      TILE_SIZE,
-      x,
-      y,
-      TILE_SIZE,
-      TILE_SIZE,
-    );
   }
 
   private drawImage(layer: ImageLayer, origin: Point): void {
@@ -180,11 +133,11 @@ export class Renderer {
     if (id === undefined) {
       throw new Error(`No tile has the class "${className}"`);
     }
-    this.drawTile(url, columns, id, Math.round(x), Math.round(y));
+    const image = this.images.byUrl.get(url)!;
+    drawTile(this.context, image, columns, id, Math.round(x), Math.round(y));
   }
 
   private drawEnemy(enemy: Enemy): void {
-    const bunny = enemy.kind === 'walker' ? BUNNY_INDEX.mijji : BUNNY_INDEX.fizz;
     let pose: keyof typeof BUNNY_ANIMATIONS = 'jump';
     if (enemy.isOnGround) {
       pose = enemy.velocityX === 0 ? 'stand' : 'walk';
@@ -192,7 +145,7 @@ export class Renderer {
       pose = 'fall';
     }
     const image = imageAt(BUNNY_ANIMATIONS[pose], enemy.ticks);
-    this.drawBunny(bunny, image, enemy.facingLeft, enemy);
+    this.drawBunny(this.cast[enemy.kind], image, enemy.facingLeft, enemy);
   }
 
   private drawPlayer(player: Player): void {
@@ -202,12 +155,11 @@ export class Renderer {
       return;
     }
     const image = imageAt(BUNNY_ANIMATIONS[player.pose], player.poseTicks);
-    this.drawBunny(BUNNY_INDEX.dott, image, player.facingLeft, player);
+    this.drawBunny(this.cast.player, image, player.facingLeft, player);
   }
 
-  private drawBunny(bunny: number, image: number, facingLeft: boolean, { x, y }: Point): void {
-    const direction = facingLeft ? FRAMES_PER_DIRECTION : 0;
-    this.images.rabbits.draw(this.context, bunny * FRAMES_PER_BUNNY + direction + image, x, y);
+  private drawBunny(bunny: Bunny, image: number, facingLeft: boolean, { x, y }: Point): void {
+    this.images.rabbits.draw(this.context, bunnySprite(bunny, image, facingLeft), x, y);
   }
 }
 

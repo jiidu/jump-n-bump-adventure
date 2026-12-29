@@ -1,6 +1,5 @@
 // Particles and butterflies. They follow the original's movement but never affect the rules.
 import {
-  BUNNY_INDEX,
   FIRST_FUR_IMAGE,
   FLESH_IMAGES,
   FUR_DIRECTIONS,
@@ -10,9 +9,10 @@ import {
   imageAt,
   type Animation,
 } from '../data/animations';
+import { bunnyIndex, type Bunny, type Cast } from '../data/bunnies';
 import type { GameEvent } from '../game/events';
 import { fromFixed } from '../game/physics';
-import type { ButterflyKind, ButterflySpawn, EnemyKind, Level, Point } from '../level/level';
+import type { ButterflyKind, ButterflySpawn, Level, Point, Rect } from '../level/level';
 import { isBlocking } from '../level/terrain';
 import type { SpriteSheet } from './sprites';
 
@@ -41,10 +41,18 @@ interface Butterfly extends MovingPoint {
   ticks: number;
 }
 
-const ENEMY_BUNNIES: Record<EnemyKind, number> = {
-  walker: BUNNY_INDEX.mijji,
-  hopper: BUNNY_INDEX.fizz,
-};
+interface Leaf extends Point {
+  area: Rect;
+  colour: string;
+  ticks: number;
+}
+
+/** Greens and yellows of the original grass and flowers. */
+const LEAF_COLOURS = ['#93bb3b', '#5f8b07', '#c39700', '#ebc700'];
+const AREA_PER_LEAF_PX = 9000;
+const LEAF_FALL_SPEED = 0.35;
+const LEAF_SWAY_SPEED = 0.6;
+const LEAF_TICKS_PER_RADIAN = 22;
 
 const DEBRIS_GRAVITY = fromFixed(3072);
 const DEBRIS_MAX_FALL_SPEED = fromFixed(196608);
@@ -65,14 +73,17 @@ export class Effects {
   private particles: AnimatedParticle[] = [];
   private debris: Debris[] = [];
   private readonly butterflies: Butterfly[];
+  private readonly leaves: Leaf[];
   /** Ticks since each spring was last used, keyed by its position. */
   private readonly springTicks = new Map<string, number>();
 
   constructor(
     private readonly level: Level,
+    private readonly cast: Cast,
     private readonly random: Random = Math.random,
   ) {
     this.butterflies = level.butterflies.map((spawn) => this.createButterfly(spawn));
+    this.leaves = level.leafAreas.flatMap((area) => this.createLeaves(area));
   }
 
   react(event: GameEvent): void {
@@ -92,10 +103,10 @@ export class Effects {
         }
         break;
       case 'stomp':
-        this.addGore(event.x, event.y, ENEMY_BUNNIES[event.kind]);
+        this.addGore(event.x, event.y, this.cast[event.kind]);
         break;
       case 'death':
-        this.addGore(event.x, event.y, BUNNY_INDEX.dott);
+        this.addGore(event.x, event.y, this.cast.player);
         break;
     }
   }
@@ -111,6 +122,7 @@ export class Effects {
     );
     this.debris = this.debris.filter((piece) => this.moveDebris(piece));
     this.butterflies.forEach((butterfly) => this.moveButterfly(butterfly));
+    this.leaves.forEach((leaf) => this.moveLeaf(leaf));
     this.springTicks.forEach((ticks, key) => this.springTicks.set(key, ticks + 1));
   }
 
@@ -122,6 +134,7 @@ export class Effects {
     for (const { animation, ticks, x, y } of this.particles) {
       sprites.draw(context, imageAt(animation, ticks), x, y);
     }
+    this.leaves.forEach((leaf) => this.drawLeaf(context, leaf));
     for (const { image, isFur, x, y, velocityX, velocityY } of this.debris) {
       const angle = Math.atan2(velocityY, velocityX) / (2 * Math.PI) + 1;
       const direction = isFur ? Math.floor(angle * FUR_DIRECTIONS) % FUR_DIRECTIONS : 0;
@@ -134,6 +147,37 @@ export class Effects {
     }
   }
 
+  private createLeaves(area: Rect): Leaf[] {
+    const count = Math.ceil((area.width * area.height) / AREA_PER_LEAF_PX);
+    return Array.from({ length: count }, (_, index) => ({
+      area,
+      colour: LEAF_COLOURS[index % LEAF_COLOURS.length]!,
+      x: area.x + this.random() * area.width,
+      y: area.y + this.random() * area.height,
+      ticks: Math.floor(this.random() * 1000),
+    }));
+  }
+
+  /** Leaves swing from side to side as they sink, and start again from the top of their area. */
+  private moveLeaf(leaf: Leaf): void {
+    leaf.ticks++;
+    const swing = Math.sin(leaf.ticks / LEAF_TICKS_PER_RADIAN);
+    leaf.x += swing * LEAF_SWAY_SPEED;
+    leaf.y += LEAF_FALL_SPEED * (1.4 - Math.abs(swing));
+    const { area } = leaf;
+    const hasLanded = this.level.terrainAt(leaf.x, leaf.y) !== 'void';
+    if (hasLanded || leaf.y > area.y + area.height) {
+      leaf.x = area.x + this.random() * area.width;
+      leaf.y = area.y;
+    }
+  }
+
+  private drawLeaf(context: CanvasRenderingContext2D, { x, y, colour, ticks }: Leaf): void {
+    const isEdgeOn = Math.abs(Math.sin(ticks / LEAF_TICKS_PER_RADIAN)) > 0.8;
+    context.fillStyle = colour;
+    context.fillRect(Math.floor(x), Math.floor(y), isEdgeOn ? 2 : 3, isEdgeOn ? 1 : 2);
+  }
+
   private addParticle(animation: Animation, x: number, y: number, velocityY: number): void {
     this.particles.push({ animation, x, y, velocityX: 0, velocityY, ticks: 0 });
   }
@@ -142,7 +186,7 @@ export class Effects {
     this.addParticle(OBJECT_ANIMATIONS.smoke, x, y, -0.25 - this.random() * 0.125);
   }
 
-  private addGore(x: number, y: number, bunny: number): void {
+  private addGore(x: number, y: number, bunny: Bunny): void {
     const addPieces = (count: number, image: number, isFur: boolean) => {
       for (let index = 0; index < count; index++) {
         this.debris.push({
@@ -155,7 +199,7 @@ export class Effects {
         });
       }
     };
-    addPieces(FUR_COUNT, FIRST_FUR_IMAGE + bunny * FUR_DIRECTIONS, true);
+    addPieces(FUR_COUNT, FIRST_FUR_IMAGE + bunnyIndex(bunny) * FUR_DIRECTIONS, true);
     FLESH_IMAGES.forEach((image, index) => addPieces(FLESH_COUNTS[index]!, image, false));
   }
 

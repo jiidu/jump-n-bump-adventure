@@ -3,6 +3,7 @@ import type { SpriteFrame } from './sprites';
 const SPACE_WIDTH = 5;
 const LETTER_SPACING = 1;
 const LINE_HEIGHT = 11;
+const DIMMED_ALPHA = 0.5;
 
 /** Characters in the order the original font stores them. */
 const CHARACTERS =
@@ -63,7 +64,19 @@ export class BitmapFont {
     context.restore();
   }
 
-  drawLines(context: CanvasRenderingContext2D, lines: string[], x: number, y: number): void {
-    lines.forEach((line, index) => this.draw(context, line, x, y + index * LINE_HEIGHT, 'centre'));
+  /** Draws centred lines. If one of them is selected, the others are dimmed. */
+  drawLines(
+    context: CanvasRenderingContext2D,
+    lines: string[],
+    x: number,
+    y: number,
+    selectedLine?: number,
+  ): void {
+    lines.forEach((line, index) => {
+      const isDimmed = selectedLine !== undefined && index !== selectedLine;
+      context.globalAlpha = isDimmed ? DIMMED_ALPHA : 1;
+      this.draw(context, line, x, y + index * LINE_HEIGHT, 'centre');
+    });
+    context.globalAlpha = 1;
   }
 }

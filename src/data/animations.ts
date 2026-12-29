@@ -30,9 +30,6 @@ export const BUNNY_ANIMATIONS: Record<PlayerPose, Animation> = {
 export const FRAMES_PER_DIRECTION = 9;
 export const FRAMES_PER_BUNNY = FRAMES_PER_DIRECTION * 2;
 
-/** Order of the bunnies in the original sprite sheet. */
-export const BUNNY_INDEX = { dott: 0, jiffy: 1, fizz: 2, mijji: 3 } as const;
-
 export const SPRING_ANIMATION: Animation = {
   frames: framesOf([0, 3], [1, 3], [2, 3], [3, 3], [4, 3], [5, 3]),
 };

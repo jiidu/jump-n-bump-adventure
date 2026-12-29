@@ -1,18 +1,18 @@
 import type { GameEvent } from '../game/events';
+import { MAX_VOLUME, type Settings } from '../settings';
 
-/** Only recordings of the original game; events without a fitting original sound stay silent. */
+/** Sounds of the original game. The carrot is new, but made from the original jump sound. */
 const SOUND_BY_EVENT: Partial<Record<GameEvent['type'], string>> = {
   jump: 'jump',
   spring: 'spring',
   splash: 'splash',
+  carrot: 'carrot',
   stomp: 'death',
   hurt: 'death',
   death: 'death',
 };
 
 export type MusicTrack = 'menu' | 'bump' | 'scores';
-
-const MUSIC_VOLUME = 0.6;
 
 function soundUrl(name: string): string {
   const canPlayOgg = new Audio().canPlayType('audio/ogg; codecs="vorbis"') !== '';
@@ -24,10 +24,10 @@ export class GameAudio {
   private readonly music = new Audio();
   private track: MusicTrack | undefined;
   private isMuted = false;
+  private soundVolume = 1;
 
   constructor() {
     this.music.loop = true;
-    this.music.volume = MUSIC_VOLUME;
     for (const name of new Set(Object.values(SOUND_BY_EVENT))) {
       const sound = new Audio(soundUrl(name));
       sound.preload = 'auto';
@@ -40,8 +40,15 @@ export class GameAudio {
     const sound = name && this.sounds.get(name);
     if (sound && !this.isMuted) {
       // A copy lets the same sound overlap itself.
-      start(sound.cloneNode() as HTMLAudioElement);
+      const copy = sound.cloneNode() as HTMLAudioElement;
+      copy.volume = this.soundVolume;
+      start(copy);
     }
+  }
+
+  setVolumes({ musicVolume, soundVolume }: Settings): void {
+    this.music.volume = musicVolume / MAX_VOLUME;
+    this.soundVolume = soundVolume / MAX_VOLUME;
   }
 
   playMusic(track: MusicTrack): void {

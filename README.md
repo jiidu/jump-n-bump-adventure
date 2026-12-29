@@ -13,12 +13,14 @@ This is an early prototype with one level. It is not affiliated with or endorsed
 | --- | --- |
 | Arrows or WASD, Space | Move and jump |
 | Shift | Run |
+| Left and right, Enter | Choose Dott, Jiffy, Fizz or Mijji before starting |
 | P or Esc | Pause |
 | R | Restart the level |
+| O | Settings: FPS meter, music and sound volume (on the title and pause screens) |
 | M | Sound on and off |
 
 Land on the other bunnies to bump them. Every bump without touching the ground in between throws you
-higher.
+higher and is worth more points.
 
 ## Development
 
@@ -55,7 +57,9 @@ To add a level, save a map as `.tmj` in `public/maps` and list it in `public/map
   - No class: scenery only.
 - **Objects** are placed as tiles from the `objects` tileset: one `player-spawn`, one `goal`, and any
   number of `carrot`, `checkpoint`, `walker`, `hopper` and butterflies. Draw a rectangle with the class
-  `secret` around a hidden area.
+  `secret` around a hidden area, or `leaves` where leaves should fall.
+- **Scenery:** the `scenery` tileset has swaying plants, crystals and light. Tile animations made in
+  Tiled work in any tileset.
 
 `npm test` plays through every listed level and fails if the goal, a carrot, a checkpoint or a secret
 cannot be reached.
@@ -67,5 +71,6 @@ graphics by Andreas Brynervall and Martin Magnusson and music by Anders Nilsson.
 the later versions is listed in [original/AUTHORS](original/AUTHORS). This repository is a fork of the
 [HTML5 port](https://github.com/ennorehling/jump-n-bump) by Enno Rehling and Graham Helliwell.
 
-New art is limited to the carrot, the checkpoint, the goal and the mountain panorama, drawn in the
-original colours.
+New art is drawn in the original colours: the carrot, the checkpoint, the goal, the hearts, the water
+and waterfalls, the plants and crystals, and the mountain panorama. The carrot sound is made from the
+original jump sound.

@@ -3,6 +3,7 @@ import { Enemy } from './enemy';
 import type { EmitEvent, GameEvent } from './events';
 import { BODY_SIZE } from './physics';
 import { Player, type PlayerInput } from './player';
+import { pointsFor } from './scoring';
 
 /** Two bunnies touch when closer than this on both axes, as in the original. */
 const TOUCH_DISTANCE = 12;
@@ -32,8 +33,12 @@ export class World {
   activeCheckpoint: Point | undefined;
   isComplete = false;
   ticks = 0;
+  score = 0;
   private events: GameEvent[] = [];
-  private readonly emit: EmitEvent = (event) => this.events.push(event);
+  private readonly emit: EmitEvent = (event) => {
+    this.events.push(event);
+    this.score += pointsFor(event);
+  };
 
   constructor(readonly level: Level) {
     this.players = [new Player(level.spawn)];
