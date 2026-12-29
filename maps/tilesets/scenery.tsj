@@ -74,6 +74,14 @@
      "duration": 260,
      "tileid": 11
     }
+   ],
+   "properties": [
+    {
+     "name": "light",
+     "type": "string",
+     "propertytype": "Light",
+     "value": "mushroom"
+    }
    ]
   },
   {
@@ -283,6 +291,17 @@
     {
      "duration": 260,
      "tileid": 67
+    }
+   ]
+  },
+  {
+   "id": 71,
+   "properties": [
+    {
+     "name": "light",
+     "type": "string",
+     "propertytype": "Light",
+     "value": "crystal"
     }
    ]
   },
