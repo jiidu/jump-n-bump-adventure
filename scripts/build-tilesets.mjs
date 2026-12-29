@@ -434,36 +434,8 @@ function buildPortraits() {
   saveImage(image, 'public/sprites/portraits.png');
 }
 
-// A small plate in the greys of the original score panel, with a sunken well for the score.
-function buildStatusBar() {
-  const LIGHT = [219, 219, 219, 255];
-  const STONE = [135, 135, 135, 255];
-  const SHADOW = [51, 51, 51, 255];
-  const WELL = [67, 67, 67, 255];
-  const plate = { width: 92, height: 19 };
-  const well = { left: 49, right: 88, top: 3, bottom: 15 };
-  const image = paintImage(plate.width, plate.height, (x, y) => {
-    const isLeftOrRight = x === 0 || x === plate.width - 1;
-    const isTopOrBottom = y === 0 || y === plate.height - 1;
-    if (isLeftOrRight && isTopOrBottom) {
-      return TRANSPARENT;
-    }
-    if (y === plate.height - 1 || x === plate.width - 1) {
-      return SHADOW;
-    }
-    if (y === 0 || x === 0) {
-      return LIGHT;
-    }
-    if (x < well.left || x > well.right || y < well.top || y > well.bottom) {
-      return STONE;
-    }
-    if (x === well.left || y === well.top) {
-      return SHADOW;
-    }
-    return x === well.right || y === well.bottom ? LIGHT : WELL;
-  });
-  saveImage(image, 'public/sprites/status-bar.png');
-
+/** A full and an empty heart, side by side. */
+function buildHearts() {
   const HEART_SIZE = 8;
   const hearts = paintImage(2 * HEART_SIZE, HEART_SIZE, (x, y) =>
     spriteColour(x < HEART_SIZE ? NEW_SPRITES.heart : NEW_SPRITES.emptyHeart, x % HEART_SIZE, y),
@@ -513,5 +485,5 @@ buildDistantForest(terrain, roots);
 buildNearFoliage();
 buildScenery();
 buildPortraits();
-buildStatusBar();
+buildHearts();
 buildTitleAndFont();

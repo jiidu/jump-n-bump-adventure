@@ -42,17 +42,16 @@ const BUOYANCY = fromFixed(1536);
 const MAX_WATER_SPEED = fromFixed(65536);
 const SPLASH_VELOCITY = fromFixed(32768);
 
-const BOUNCE_VELOCITY = -fromFixed(262144);
+export const BOUNCE_VELOCITY = -fromFixed(262144);
 /** New: each further stomp without landing bounces higher, up to the force of a spring. */
 const BOUNCE_VELOCITY_PER_CHAIN = -fromFixed(24576);
 
 const BODY_CENTRE = BODY_SIZE / 2;
 const BODY_EDGE = BODY_SIZE - 1;
 
-export const MAX_HEALTH = 3;
+/** Protection after coming back, so that nobody can wait on top of a checkpoint. */
 const INVULNERABLE_TICKS = 90;
-const HURT_VELOCITY_X = 2;
-const HURT_VELOCITY_Y = -2.5;
+const SHOVED_SPEED = 1.5;
 
 export class Player implements Body {
   x: number;
@@ -62,7 +61,6 @@ export class Player implements Body {
   facingLeft = false;
   pose: PlayerPose = 'stand';
   poseTicks = 0;
-  health = MAX_HEALTH;
   invulnerableTicks = 0;
   /** Enemies stomped since last touching the ground. */
   chain = 0;
@@ -101,16 +99,12 @@ export class Player implements Body {
     this.setPose('jump');
   }
 
-  hurt(fromX: number): void {
-    this.health--;
-    this.invulnerableTicks = INVULNERABLE_TICKS;
-    this.velocityX = this.x < fromX ? -HURT_VELOCITY_X : HURT_VELOCITY_X;
-    this.velocityY = HURT_VELOCITY_Y;
-    this.canCutJump = false;
+  /** Pushes the bunny aside after bumping into someone at the same height. */
+  shove(direction: -1 | 1): void {
+    this.velocityX = direction * SHOVED_SPEED;
   }
 
   die(): void {
-    this.health = 0;
     this.setPose('dead');
   }
 
@@ -119,7 +113,6 @@ export class Player implements Body {
     this.y = point.y;
     this.velocityX = 0;
     this.velocityY = 0;
-    this.health = MAX_HEALTH;
     this.invulnerableTicks = INVULNERABLE_TICKS;
     this.chain = 0;
     this.inWater = false;

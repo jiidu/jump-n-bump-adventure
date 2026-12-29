@@ -8,7 +8,6 @@ const SOUND_BY_EVENT: Partial<Record<GameEvent['type'], string>> = {
   splash: 'splash',
   carrot: 'carrot',
   stomp: 'death',
-  hurt: 'death',
   death: 'death',
 };
 

@@ -2,7 +2,7 @@ import type { Level, Point, Rect } from '../level/level';
 import { Enemy } from './enemy';
 import type { EmitEvent, GameEvent } from './events';
 import { BODY_SIZE } from './physics';
-import { Player, type PlayerInput } from './player';
+import { BOUNCE_VELOCITY, Player, type PlayerInput } from './player';
 import { pointsFor } from './scoring';
 
 /** Two bunnies touch when closer than this on both axes, as in the original. */
@@ -10,6 +10,7 @@ const TOUCH_DISTANCE = 12;
 /** The upper bunny wins when it is more than this many pixels higher, as in the original. */
 const STOMP_HEIGHT = 5;
 const RESPAWN_TICKS = 70;
+export const MAX_LIVES = 3;
 
 function touches(first: Point, second: Point): boolean {
   return (
@@ -32,6 +33,9 @@ export class World {
   readonly foundSecrets = new Set<Rect>();
   activeCheckpoint: Point | undefined;
   isComplete = false;
+  /** Shared by all players. */
+  lives = MAX_LIVES;
+  isGameOver = false;
   ticks = 0;
   score = 0;
   private events: GameEvent[] = [];
@@ -40,7 +44,10 @@ export class World {
     this.score += pointsFor(event);
   };
 
-  constructor(readonly level: Level) {
+  constructor(
+    readonly level: Level,
+    private readonly random: () => number = Math.random,
+  ) {
     this.players = [new Player(level.spawn)];
     this.enemies = level.enemies.map((spawn) => new Enemy(spawn));
     this.remainingCarrots = new Set(level.carrots);
@@ -53,11 +60,12 @@ export class World {
   /** Advances the game by one tick and returns what happened. */
   update(inputs: PlayerInput[]): GameEvent[] {
     this.events = [];
-    if (this.isComplete) {
+    if (this.isComplete || this.isGameOver) {
       return this.events;
     }
     this.ticks++;
-    this.enemies.forEach((enemy) => enemy.update(this.level));
+    const livePlayers = this.players.filter((player) => player.pose !== 'dead');
+    this.enemies.forEach((enemy) => enemy.update(this.level, livePlayers, this.random));
     this.players.forEach((player, index) => {
       if (player.pose === 'dead') {
         this.waitForRespawn(player);
@@ -65,42 +73,58 @@ export class World {
       }
       const input = inputs[index] ?? { left: false, right: false, jump: false, run: false };
       player.update(input, this.level, this.emit);
-      this.meetEnemies(player);
-      this.visitObjects(player);
-      if (player.health <= 0 || player.y > this.level.heightPx) {
+      if (this.isStomped(player) || player.y > this.level.heightPx) {
         player.die();
+        this.lives--;
         this.emit({ type: 'death', x: player.x, y: player.y });
+        return;
       }
+      this.visitObjects(player);
     });
     return this.events;
   }
 
   private waitForRespawn(player: Player): void {
     player.poseTicks++;
-    if (player.poseTicks >= RESPAWN_TICKS) {
+    if (player.poseTicks < RESPAWN_TICKS) {
+      return;
+    }
+    if (this.lives > 0) {
       player.respawn(this.activeCheckpoint ?? this.level.spawn);
+    } else {
+      this.isGameOver = true;
+      this.emit({ type: 'game-over', x: player.x, y: player.y });
     }
   }
 
-  private meetEnemies(player: Player): void {
+  /**
+   * Settles meetings with enemies as in the original: whoever is clearly higher bumps the other,
+   * and at the same height both are shoved aside. Returns whether the player was bumped.
+   */
+  private isStomped(player: Player): boolean {
     const enemy = this.enemies.find((candidate) => touches(player, candidate));
     if (!enemy) {
-      return;
+      return false;
     }
-    if (enemy.y - player.y > STOMP_HEIGHT) {
-      this.enemies = this.enemies.filter((other) => other !== enemy);
-      player.bounceOffEnemy();
-      this.emit({
-        type: 'stomp',
-        x: enemy.x,
-        y: enemy.y,
-        kind: enemy.kind,
-        chain: player.chain,
-      });
-    } else if (player.invulnerableTicks === 0) {
-      player.hurt(enemy.x);
-      this.emit({ type: 'hurt', x: player.x, y: player.y });
+    const heightAboveEnemy = enemy.y - player.y;
+    if (heightAboveEnemy > STOMP_HEIGHT) {
+      this.stomp(player, enemy);
+      return false;
     }
+    if (heightAboveEnemy < -STOMP_HEIGHT) {
+      enemy.bounceOff(BOUNCE_VELOCITY);
+      return player.invulnerableTicks === 0;
+    }
+    const isPlayerLeft = player.x < enemy.x;
+    player.shove(isPlayerLeft ? -1 : 1);
+    enemy.shove(isPlayerLeft ? 1 : -1);
+    return false;
+  }
+
+  private stomp(player: Player, enemy: Enemy): void {
+    this.enemies = this.enemies.filter((other) => other !== enemy);
+    player.bounceOffEnemy();
+    this.emit({ type: 'stomp', x: enemy.x, y: enemy.y, kind: enemy.kind, chain: player.chain });
   }
 
   private visitObjects(player: Player): void {

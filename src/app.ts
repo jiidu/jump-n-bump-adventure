@@ -16,7 +16,7 @@ import { Camera, VIEW_WIDTH } from './view/camera';
 import { Effects } from './view/effects';
 import { BitmapFont } from './view/font';
 import { FpsCounter } from './view/fps-counter';
-import { Hud, formatTime, type HudImages } from './view/hud';
+import { Hud, formatTime } from './view/hud';
 import { drawPanel } from './view/panel';
 import { drawPortraitChoice } from './view/portraits';
 import { Renderer, type LevelImages } from './view/renderer';
@@ -28,11 +28,12 @@ const MS_PER_TICK = 1000 / TICKS_PER_SECOND;
 /** After a longer hitch the game slows down instead of racing to catch up. */
 const MAX_TICKS_PER_FRAME = 5;
 
-/** The upper right corner, below the carrots and the time. */
+/** The upper right corner, below the lives, the carrots and the time. */
 const FPS_MARGIN = 4;
-const FPS_Y = 28;
+const FPS_Y = 38;
 
-type Screen = 'title' | 'settings' | 'choose' | 'loading' | 'playing' | 'paused' | 'complete';
+type Screen =
+  'title' | 'settings' | 'choose' | 'loading' | 'playing' | 'paused' | 'complete' | 'game-over';
 
 interface Session {
   title: string;
@@ -49,28 +50,26 @@ interface SharedImages {
   rabbits: SpriteSheet;
   objects: SpriteSheet;
   portraits: HTMLImageElement;
-  hud: HudImages;
+  hearts: HTMLImageElement;
 }
 
 async function loadSharedImages(): Promise<SharedImages> {
   const load = (name: string) => loadImage(`sprites/${name}.png`);
-  const [title, font, rabbits, objects, statusBar, hearts, portraits] = await Promise.all([
+  const [title, font, rabbits, objects, portraits, hearts] = await Promise.all([
     load('title'),
     load('font'),
     load('rabbit'),
     load('objects'),
-    load('status-bar'),
-    load('hearts'),
     load('portraits'),
+    load('hearts'),
   ]);
-  const rabbitSheet = new SpriteSheet(rabbits, rabbitFrames);
   return {
     title,
     font: new BitmapFont(font, fontFrames),
-    rabbits: rabbitSheet,
+    rabbits: new SpriteSheet(rabbits, rabbitFrames),
     objects: new SpriteSheet(objects, objectFrames),
     portraits,
-    hud: { rabbits: rabbitSheet, statusBar, hearts },
+    hearts,
   };
 }
 
@@ -147,6 +146,10 @@ export class App {
       this.startLevel(this.levelIndex);
     } else if (this.screen === 'paused') {
       this.handlePausedKey(code);
+    } else if (this.screen === 'game-over' && code === 'Enter') {
+      this.startLevel(this.levelIndex);
+    } else if (this.screen === 'game-over' && code === 'KeyQ') {
+      this.showTitle();
     } else if (this.screen === 'complete' && code === 'Enter') {
       this.continueCampaign();
     }
@@ -229,7 +232,7 @@ export class App {
   private async createSession({ title, mapUrl }: CampaignLevel): Promise<Session> {
     const map = await loadTiledMap(mapUrl, loadJson);
     const level = createLevel(map);
-    const { rabbits, objects, font, hud } = this.images;
+    const { rabbits, objects, font, hearts } = this.images;
     const cast = createCast(this.bunny);
     const camera = new Camera(level.widthPx, level.heightPx);
     camera.centreOn(level.spawn);
@@ -248,7 +251,7 @@ export class App {
         },
         cast,
       ),
-      hud: new Hud(this.context, font, hud, cast.player),
+      hud: new Hud(this.context, font, hearts),
     };
   }
 
@@ -280,6 +283,9 @@ export class App {
       this.audio.react(event);
       if (event.type === 'goal') {
         this.screen = 'complete';
+        this.audio.playMusic('scores');
+      } else if (event.type === 'game-over') {
+        this.screen = 'game-over';
         this.audio.playMusic('scores');
       }
     }
@@ -323,6 +329,10 @@ export class App {
         'Q: quit to title',
         'M: sound',
       ]);
+    } else if (this.screen === 'game-over') {
+      const score = `Score ${world.score}`;
+      const help = ['Enter: try again', 'Q: quit to title'];
+      drawPanel(this.context, font, 'Game over', [title, '', score, '', ...help]);
     } else if (this.screen === 'complete') {
       drawPanel(this.context, font, 'Level complete!', [
         title,

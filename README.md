@@ -19,7 +19,8 @@ This is an early prototype with one level. It is not affiliated with or endorsed
 | O | Settings: FPS meter, music and sound volume (on the title and pause screens) |
 | M | Sound on and off |
 
-Land on the other bunnies to bump them. Every bump without touching the ground in between throws you
+Land on the other bunnies to bump them, but watch out: they jump too, and one landing on your head is
+enough. Meeting at the same height only shoves both aside. You have three lives per level. Every bump without touching the ground in between throws you
 higher and is worth more points.
 
 ## Development

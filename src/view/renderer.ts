@@ -149,9 +149,9 @@ export class Renderer {
   }
 
   private drawPlayer(player: Player): void {
-    const isBlinking = player.invulnerableTicks > 0 && player.pose !== 'dead';
     const blinkPhase = Math.floor(player.invulnerableTicks / HIDDEN_FRAMES_WHEN_BLINKING) % 2;
-    if (isBlinking && blinkPhase === 1) {
+    // A bumped bunny bursts into pieces, so nothing else of it is left to draw.
+    if (player.pose === 'dead' || blinkPhase === 1) {
       return;
     }
     const image = imageAt(BUNNY_ANIMATIONS[player.pose], player.poseTicks);

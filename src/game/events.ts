@@ -10,8 +10,8 @@ export type GameEvent =
   | { type: 'checkpoint'; x: number; y: number }
   | { type: 'secret'; x: number; y: number }
   | { type: 'stomp'; x: number; y: number; kind: EnemyKind; chain: number }
-  | { type: 'hurt'; x: number; y: number }
   | { type: 'death'; x: number; y: number }
+  | { type: 'game-over'; x: number; y: number }
   | { type: 'goal'; x: number; y: number };
 
 export type EmitEvent = (event: GameEvent) => void;

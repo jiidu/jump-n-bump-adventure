@@ -74,12 +74,35 @@ describe('world', () => {
     expect(world.score).toBe(100);
   });
 
-  it('hurts the player once per touch from the side', () => {
-    const level = drawLevel(['#P..#', '#####'], { enemies: [{ kind: 'walker', x: 40, y: 0 }] });
-    const world = new World(level);
+  it('lets an enemy bump the player with a single landing', () => {
+    const level = drawLevel(['#.#', '#.#', '#P#', '###'], {
+      enemies: [{ kind: 'hopper', x: 16, y: 0 }],
+    });
+    const world = new World(level, () => 1);
+    const events = play(world, {}, 30);
+    expect(events.map(({ type }) => type)).toEqual(['death']);
+    expect(world.players[0]!.pose).toBe('dead');
+    expect(world.enemies).toHaveLength(1);
+  });
+
+  it('only shoves bunnies that meet at the same height', () => {
+    const level = drawLevel(['#....P...#', '##########'], {
+      enemies: [{ kind: 'walker', x: 100, y: 0 }],
+    });
+    const world = new World(level, () => 1);
+    const startX = world.players[0]!.x;
     const events = play(world, {}, 60);
-    expect(events.filter(({ type }) => type === 'hurt')).toHaveLength(1);
-    expect(world.players[0]!.health).toBe(2);
+    expect(events.filter(({ type }) => type !== 'skid')).toEqual([]);
+    expect(world.players[0]!.x).toBeLessThan(startX);
+  });
+
+  it('makes enemies jump at a player close by', () => {
+    const level = drawLevel(['#........#', '#........#', '#P.......#', '##########'], {
+      enemies: [{ kind: 'walker', x: 80, y: 32 }],
+    });
+    const world = new World(level, () => 0);
+    play(world, {}, 30);
+    expect(world.enemies[0]!.y).toBeLessThan(32);
   });
 
   it('returns the player to the last checkpoint after a fall', () => {
@@ -88,7 +111,16 @@ describe('world', () => {
     const events = play(world, { right: true }, 90);
     expect(events.map(({ type }) => type)).toEqual(expect.arrayContaining(['checkpoint', 'death']));
     play(world, {}, 60);
-    expect(world.players[0]).toMatchObject({ x: 16, y: 0, health: 3 });
+    expect(world.players[0]).toMatchObject({ x: 16, y: 0, pose: 'stand' });
+  });
+
+  it('ends the game when all lives are gone', () => {
+    const world = new World(drawLevel(['P....', '##...']));
+    play(world, { right: true }, 120);
+    expect(world.lives).toBe(2);
+    const events = play(world, { right: true }, 500);
+    expect(world.lives).toBe(0);
+    expect(events.at(-1)).toMatchObject({ type: 'game-over' });
   });
 
   it('counts carrots and stops at the goal', () => {
