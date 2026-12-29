@@ -1,0 +1,27 @@
+html,
+body {
+  height: 100%;
+  margin: 0;
+  background: #000;
+}
+
+body {
+  display: grid;
+  place-items: center;
+}
+
+/* The canvas keeps the original resolution and is enlarged without blurring. */
+#screen {
+  width: min(100vw, calc(100vh * 400 / 256));
+  image-rendering: pixelated;
+}
+
+#error {
+  position: fixed;
+  inset: auto 0 0;
+  margin: 0;
+  padding: 1rem;
+  background: #570000;
+  color: #fff;
+  font-family: sans-serif;
+}

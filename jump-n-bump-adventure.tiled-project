@@ -1,0 +1,45 @@
+{
+  "automappingRulesFile": "",
+  "commands": [],
+  "compatibilityVersion": 1100,
+  "extensionsPath": "extensions",
+  "folders": ["public/maps"],
+  "properties": [],
+  "propertyTypes": [
+    {
+      "id": 1,
+      "name": "Terrain",
+      "storageType": "string",
+      "type": "enum",
+      "values": ["void", "solid", "water", "ice", "spring"],
+      "valuesAsFlags": false
+    },
+    {
+      "id": 2,
+      "name": "secret",
+      "color": "#ffffd700",
+      "drawFill": true,
+      "members": [],
+      "type": "class",
+      "useAs": ["object"]
+    },
+    {
+      "id": 3,
+      "name": "collision",
+      "color": "#ffa0a0a4",
+      "drawFill": true,
+      "members": [],
+      "type": "class",
+      "useAs": ["layer"]
+    },
+    {
+      "id": 4,
+      "name": "cover",
+      "color": "#ffa0a0a4",
+      "drawFill": true,
+      "members": [],
+      "type": "class",
+      "useAs": ["layer"]
+    }
+  ]
+}
