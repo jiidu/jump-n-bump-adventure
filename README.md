@@ -4,7 +4,7 @@
 
 ![Title screen with the forest of the original game and a choice of four bunnies](docs/choose-your-bunny.png)
 
-A side-scrolling platformer by **JP Hakoluoto**, based on the DOS classic
+A side-scrolling platformer, based on the DOS classic
 [Jump 'n Bump](https://en.wikipedia.org/wiki/Jump_%27n_Bump) (1998), which was created by
 **Mattias Brynervall** and **Brainchild Design**.
 
@@ -112,7 +112,7 @@ cannot be reached.
 
 ## Credits
 
-**Jump n Bump Adventure** is made by JP Hakoluoto.
+**Jump n Bump Adventure** is made by [JP Hakoluoto](https://github.com/jiidu).
 
 **The original Jump 'n Bump** is by Brainchild Design:
 
